@@ -13,7 +13,6 @@ function shell(){
   var mthemes=B.CAT.themes.map(function(t){ return '<a href="#/magaza?tema='+t.id+'">'+esc(t.name)+'</a>'; }).join("");
   var zones=C.delivery.zones.map(function(z){return z.name;}).join(", ");
   var html=''
-  +(C.demo?'<div class="demo-bar">DEMO SÜRÜM — Fiyatlar, stoklar ve ödeme örnektir. Gerçek sipariş alınmaz.</div>':'')
   +'<div class="announce"><div class="wrap"><span class="live"><i class="dot"></i> Mersin içi aynı gün, ortalama '+C.delivery.minutes+' dakikada kapınızda</span><span class="right"><a href="#/sayfa/teslimat">Teslimat bilgileri</a> &nbsp;·&nbsp; <a href="#/siparis-takip">Sipariş takibi</a></span></div></div>'
   +'<header class="hdr" id="hdr"><div class="wrap"><div class="hdr-main">'
   +'<button class="burger" id="burger" aria-label="Menüyü aç">'+icon("menu")+'</button>'
@@ -40,6 +39,7 @@ function shell(){
   +'<div class="help"><div>'+icon("truck")+'<span>Teslimat bölgesi<small>Mersin: '+esc(zones)+'</small></span></div><div>'+icon("clock")+'<span>Çalışma saatleri<small>'+esc(C.company.saat)+'</small></span></div><div>'+icon("phone")+'<span>Bize ulaşın<small>'+esc(C.company.tel)+'</small></span></div></div>'
   +'<div class="ft-bot"><span>© '+new Date().getFullYear()+' '+esc(C.brand)+' — '+esc(C.company.unvan)+'. Tüm hakları saklıdır.</span><div class="cards-logos"><span>VISA</span><span>MASTERCARD</span><span>TROY</span><span>3D SECURE</span></div></div>'
   +'</div></footer>'
+  +'<nav class="bnav" id="bnav" aria-label="Alt menü"><a href="#/" data-b="/">'+icon("home")+'<span>Ana Sayfa</span></a><a href="#/magaza" data-b="/magaza">'+icon("grid")+'<span>Ürünler</span></a><a href="#/magaza" id="bSearch">'+icon("search")+'<span>Ara</span></a><button type="button" data-open-cart aria-label="Sepeti aç">'+icon("bag")+'<span>Sepet</span><b class="cart-count" id="cartCount2">0</b></button></nav>'
   +'<div class="scrim" id="scrim"></div>'
   +'<aside class="drawer" id="drawer" aria-label="Sepet" aria-hidden="true"></aside>'
   +'<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>'
@@ -70,7 +70,7 @@ function card(p, i){
 /* ---------- cart drawer ---------- */
 function renderDrawer(){
   var d=$("#drawer"); var lines=B.cartLines(); var sub=B.subtotal(); var cnt=B.cartCount();
-  var cc=$("#cartCount"); if(cc) cc.textContent=cnt;
+  var cc=$("#cartCount"); if(cc) cc.textContent=cnt; var c2=$("#cartCount2"); if(c2) c2.textContent=cnt;
   var free=C.delivery.freeOver, rem=Math.max(0,free-sub), pct=Math.min(100,sub/free*100);
   var body;
   if(!lines.length){
@@ -133,11 +133,12 @@ function bind(){
     var rm=t.closest("[data-rm]"); if(rm){ B.setQty(rm.dataset.pid,rm.dataset.vid,0); renderDrawer(); return; }
   });
   document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ closeDrawer(); $("#mnav").classList.remove("open"); } });
+  $("#bSearch").onclick=function(e){ e.preventDefault(); window.scrollTo({top:0,behavior:"smooth"}); setTimeout(function(){ $("#q").focus(); },350); };
   $("#burger").onclick=function(){ $("#mnav").classList.add("open"); };
   $("#mclose").onclick=function(){ $("#mnav").classList.remove("open"); };
   $("#searchForm").onsubmit=function(e){ e.preventDefault(); var v=$("#q").value.trim(); B.go("/magaza", v?{q:v}:{}); $("#q").blur(); };
   window.addEventListener("scroll", function(){ $("#hdr").classList.toggle("scrolled", scrollY>8); }, {passive:true});
-  B.onCart(function(){ var cc=$("#cartCount"); if(cc) cc.textContent=B.cartCount(); if($("#drawer").classList.contains("open")) renderDrawer(); });
+  B.onCart(function(){ var cc=$("#cartCount"); if(cc) cc.textContent=B.cartCount(); var c2=$("#cartCount2"); if(c2) c2.textContent=B.cartCount(); if($("#drawer").classList.contains("open")) renderDrawer(); });
 }
 
 B.ui={shell:shell,card:card,bind:bind,renderDrawer:renderDrawer,openDrawer:openDrawer,closeDrawer:closeDrawer,chips:chips,stockLine:stockLine,telHref:telHref,waHref:waHref};

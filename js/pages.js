@@ -103,11 +103,13 @@ B.route(/^\/urun\/([\w-]+)$/, function(m){
     +'<div class="dbox">'+icon("truck")+'<div><b>Mersin içi aynı gün teslimat</b><p>Ortalama '+C.delivery.minutes+' dakikada kapınızda. '+esc(zones)+' ilçelerine teslimat. '+money(C.delivery.freeOver)+' üzeri ücretsiz.</p></div></div>'
     +'<div class="acc"><details open><summary>Ürün açıklaması '+icon("plus")+'</summary><div class="body"><p>'+esc(p.desc)+'</p><p>Ürün kodu: '+esc(v.sku)+'</p></div></details>'
     +'<details><summary>Teslimat '+icon("plus")+'</summary><div class="body"><p>Siparişiniz hazırlanıp kurye ile adresinize ulaştırılır. Teslimat yalnızca Mersin içindir; süre yoğunluğa ve adrese göre değişebilir. <a class="link" href="#/sayfa/teslimat">Ayrıntılar</a></p></div></details>'
-    +'<details><summary>İade ve değişim '+icon("plus")+'</summary><div class="body"><p>Hijyen, kişiye özel ve şişirilmiş balon gibi ürünlerde yasal istisnalar uygulanır. <a class="link" href="#/sayfa/iade-ve-iptal">İade koşullarını okuyun</a></p></div></details></div></div>';
+    +'<details><summary>İade ve değişim '+icon("plus")+'</summary><div class="body"><p>Hijyen, kişiye özel ve şişirilmiş balon gibi ürünlerde yasal istisnalar uygulanır. <a class="link" href="#/sayfa/iade-ve-iptal">İade koşullarını okuyun</a></p></div></details></div></div>'
+    $("#pdp").insertAdjacentHTML("beforeend",'<div class="buybar"><div class="bp">'+money(v.price*st.qty)+'<small>'+(st.qty>1?st.qty+' adet':'KDV dahil')+'</small></div><button class="btn btn-pink" id="padd2" '+(v.stock<=0?"disabled":"")+'>'+icon("bag")+' Sepete ekle</button></div>');
     $$(".thumbs button").forEach(function(b){ b.onclick=function(){ st.img=Number(b.dataset.i); draw(); }; });
     $$(".vchip").forEach(function(b){ b.onclick=function(){ if(b.classList.contains("na")) return; st.vid=b.dataset.vid; st.img=0; st.qty=1; draw(); }; });
     $$("[data-m]").forEach(function(b){ b.onclick=function(){ st.qty=Math.max(1,Math.min(v.stock||1,st.qty+Number(b.dataset.m))); draw(); }; });
     var add=$("#padd"); if(add) add.onclick=function(){ B.addToCart(p.id,st.vid,st.qty); B.flyTo($("#pimg"),cur.src); B.toast("Sepete eklendi"); setTimeout(ui.openDrawer,650); };
+    var add2=$("#padd2"); if(add2) add2.onclick=function(){ B.addToCart(p.id,st.vid,st.qty); B.toast("Sepete eklendi"); setTimeout(ui.openDrawer,450); };
     var buy=$("#pbuy"); if(buy) buy.onclick=function(){ B.addToCart(p.id,st.vid,st.qty); B.go("/odeme"); };
   }
   return {html:html,title:p.name,after:function(){ draw(); }};

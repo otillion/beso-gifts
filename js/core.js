@@ -115,6 +115,8 @@ var ICONS={
  bag:'<path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
+ grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
  x:'<path d="M6 6l12 12M18 6 6 18"/>',
  plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -164,7 +166,7 @@ function render(){
   window.scrollTo(0,0); reveal(app); markNav(r.path);
   var mn=$("#mnav"); if(mn) mn.classList.remove("open");
 }
-function markNav(p){ $$(".nav a.nl").forEach(function(a){ var h=a.getAttribute("href").replace("#",""); a.classList.toggle("on", h===p || (h!=="/" && p.indexOf(h)===0 && h.length>2 && h!=="/magaza")); }); }
+function markNav(p){ $$(".bnav a[data-b]").forEach(function(a){ var h=a.dataset.b; a.classList.toggle("on", h==="/"?p==="/":p.indexOf(h)===0); }); $$(".nav a.nl").forEach(function(a){ var h=a.getAttribute("href").replace("#",""); a.classList.toggle("on", h===p || (h!=="/" && p.indexOf(h)===0 && h.length>2 && h!=="/magaza")); }); }
 function closeAll(){ $$(".drawer.open,.scrim.open,.modal.open").forEach(function(e){e.classList.remove("open");}); document.body.style.overflow=""; }
 window.addEventListener("hashchange", render);
 
