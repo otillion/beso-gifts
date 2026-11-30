@@ -11,6 +11,23 @@ function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e)
 function trLower(s){ return String(s).toLocaleLowerCase("tr-TR"); }
 
 /* ---------- catalog access ---------- */
+/* ---------- inventory overlay (prices/stock/visibility set from the admin) ---------- */
+var INV = window.__INVENTORY__ || {};
+try{ var LOC = JSON.parse(localStorage.getItem("beso_inv")||"null"); if(LOC && (LOC.updated||0) > (INV.updated||0)) INV = LOC; }catch(e){}
+(function(){
+  if(INV.cfg){ var g=INV.cfg;
+    if(g.company){ for(var k in g.company){ if(g.company[k]!=="" && g.company[k]!=null) C.company[k]=g.company[k]; } }
+    if(g.freeOver!=null) C.delivery.freeOver=Number(g.freeOver);
+    if(g.minutes!=null) C.delivery.minutes=Number(g.minutes);
+    if(g.zones){ C.delivery.zones.forEach(function(z){ if(g.zones[z.id]!=null) z.fee=Number(g.zones[z.id]); }); }
+    if(g.demo!=null) C.demo=!!g.demo;
+  }
+  CAT.products.forEach(function(p){
+    p.variants.forEach(function(v){ var o=INV.v&&INV.v[v.id]; if(o){ if(o.price!=null) v.price=Number(o.price); if(o.stock!=null) v.stock=Number(o.stock); } });
+    p.price=Math.min.apply(null,p.variants.map(function(v){return v.price;}));
+    var po=INV.p&&INV.p[p.id]; if(po&&po.online!=null) p.online=!!po.online;
+  });
+})();
 var byId = {}, bySlug = {};
 CAT.products.forEach(function(p){ byId[p.id]=p; bySlug[p.slug]=p; p._hay = trLower(p.name+" "+p.desc+" "+p.variants.map(function(v){return v.label;}).join(" ")); });
 var catName = {}; CAT.categories.forEach(function(c){ catName[c.id]=c.name; });
