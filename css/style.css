@@ -155,7 +155,7 @@ main{min-height:60vh}
 .spark.s2{right:-2%;top:40%;width:26px;color:var(--ink);animation:twinkle 3s .6s infinite}
 .spark.s3{left:8%;top:62%;width:22px;color:#F5B800;animation:twinkle 2.8s 1.2s infinite}
 @keyframes twinkle{50%{transform:scale(.4) rotate(90deg);opacity:.5}}
-.badge-60{position:absolute;z-index:4;left:-2%;top:3%;width:150px;height:150px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;text-align:center;font-family:var(--head);transform:rotate(-12deg);box-shadow:var(--shadow-m)}
+.badge-60-off{position:absolute;z-index:4;left:-2%;top:3%;width:150px;height:150px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;text-align:center;font-family:var(--head);transform:rotate(-12deg);box-shadow:var(--shadow-m)}
 .badge-60 b{display:block;font-size:3rem;line-height:.9;color:var(--pink)}
 .badge-60 small{font-size:.86rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-family:var(--body)}
 .badge-60::before{content:"";position:absolute;inset:7px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);animation:spin 20s linear infinite reverse}
@@ -559,7 +559,7 @@ main{min-height:60vh}
   .ft .help{grid-template-columns:1fr}
   .trust{grid-template-columns:1fr}
   .contact-grid{grid-template-columns:1fr}
-  .badge-60{width:112px;height:112px}.badge-60 b{font-size:2.2rem}
+  .badge-60-off{width:112px;height:112px}.badge-60 b{font-size:2.2rem}
   .logo img{width:58px;height:58px}
   .cart-btn span.lbl{display:none}
   .tl{font-size:.85rem}
@@ -640,7 +640,7 @@ main{min-height:60vh}
   .cat .circ{max-width:124px}
   .cat small{display:none}
   .hero{padding-top:22px}
-  .hero-art{max-width:300px}
+  .hero-art{max-width:230px;order:-1;margin:0 auto 4px;aspect-ratio:1/1.05}
   .hero-points{gap:14px 22px;margin-top:24px}
   .sw em{display:none}
   .card .qa{width:48px;height:48px;right:8px;bottom:8px}
@@ -654,8 +654,9 @@ main{min-height:60vh}
   .pdp{padding-top:0}
   .pinfo h1{font-size:1.9rem}
   .vchip{min-height:56px}
+  .vchip.pk{min-width:56px;justify-content:center;padding:0 14px}
   .toolbar{gap:10px}
-  .hero-art,.hero-points{display:none}
+  .hero-points{display:none}
   .hero{padding-bottom:26px}
   .crumbs{display:none}
   .hero-cta .btn{width:100%}
@@ -663,3 +664,17 @@ main{min-height:60vh}
   .hero .lead{margin:16px 0 22px;font-size:1.08rem}
   .hero h1{font-size:clamp(2.5rem,12vw,3.4rem)}
 }
+
+/* ---- hero: animated balloon bouquet ---- */
+.hero-art .halo{position:absolute;inset:6% 8%;border-radius:50%;background:radial-gradient(circle at 50% 45%,#FFE3F2 0,#FFF4FA 55%,transparent 72%);animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.bouq{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:bfloat 7s ease-in-out infinite;z-index:2}
+@keyframes bfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.bouq .bb{transform-box:view-box;transform-origin:200px 398px;animation:bsway calc(4.2s + var(--i)*.55s) ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.7s)}
+@keyframes bsway{from{transform:rotate(-3.2deg)}to{transform:rotate(3.2deg)}}
+.cfs{position:absolute;inset:-4% 0 0;overflow:hidden;pointer-events:none;z-index:1}
+.cf{position:absolute;top:-8%;width:var(--w);height:calc(var(--w)*1.6);background:var(--c);border-radius:2px;opacity:.85;animation:cfall var(--t) linear infinite;animation-delay:var(--dl)}
+@keyframes cfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(560px) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.bouq,.bouq .bb,.cf,.hero-art .halo{animation:none}}
+
+.vchips.picks{gap:8px}.vchip.pk{min-width:54px;justify-content:center;padding:0 14px}

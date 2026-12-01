@@ -11,7 +11,7 @@ function faqItem(q,a){ return '<details><summary>'+q+B.icon("plus")+'</summary><
 window.PAGES={
 "hakkimizda":{title:"Hakkımızda",html:function(){return ''
 +'<p><b>'+brand+'</b>, Mersin\'de doğum günü, baby shower, söz, nişan, mezuniyet ve her türlü kutlama için balon ve parti malzemeleri sunan bir mağazadır.</p>'
-+'<h2>Neden '+brand+'?</h2><ul><li>Folyo ve lateks balonlar, tabak-bardak, mum, konfeti, banner ve daha fazlası tek yerde.</li><li>Mersin içi aynı gün teslimat: hedefimiz ortalama '+C.delivery.minutes+' dakika.</li><li>Kolay sipariş: seç, sepete at, kartla öde.</li><li>Özenli paketleme.</li></ul>'
++'<h2>Neden '+brand+'?</h2><ul><li>Folyo ve lateks balonlar, tabak-bardak, mum, konfeti, banner ve daha fazlası tek yerde.</li><li>Mersin içi aynı gün teslimat.</li><li>Kolay sipariş: seç, sepete at, kartla öde.</li><li>Özenli paketleme.</li></ul>'
 +'<h2>Satıcı bilgileri</h2><p>Ticari ünvan: '+firm+'<br>Vergi dairesi / no: '+ph(co.vergiDairesi)+' / '+ph(co.vergiNo)+'<br>Mersis no: '+ph(co.mersis)+'<br>Adres: '+ph(co.adres)+'<br>Telefon: '+ph(co.tel)+'<br>E-posta: '+ph(co.email)+'</p>';}},
 
 "iletisim":{title:"İletişim",html:function(){
@@ -25,7 +25,7 @@ window.PAGES={
 
 "teslimat":{title:"Teslimat Bilgileri",upd:UPD,html:function(){ var z=C.delivery.zones.map(function(x){return '<li>'+x.name+': '+x.fee+' ₺</li>';}).join(""); return ''
 +'<h2>Teslimat bölgesi</h2><p>Teslimat yalnızca <b>Mersin il sınırları içinde</b> şu ilçelere yapılır: '+zones+'. Diğer bölgelere teslimat yapılamamaktadır.</p>'
-+'<h2>Teslimat süresi</h2><p>Siparişler aynı gün hazırlanıp kurye ile teslim edilir. Hedefimiz <b>ortalama '+C.delivery.minutes+' dakikadır</b>. Bu süre bir hedef/ortalamadır; hava durumu, trafik, adres uzaklığı, sipariş yoğunluğu ve ürün hazırlama süresine göre değişebilir ve bağlayıcı bir taahhüt değildir. Gecikme olması hâlinde sizi bilgilendiririz.</p>'
++'<h2>Teslimat süresi</h2><p>Siparişler aynı gün hazırlanıp kurye ile teslim edilir. Teslimat süresi <b>aynı gündür</b>. Süre; hava durumu, trafik, adres uzaklığı, sipariş yoğunluğu ve ürün hazırlama süresine göre değişebilir. Gecikme olması hâlinde sizi bilgilendiririz.</p>'
 +'<h2>Hizmet saatleri</h2><p>Siparişler '+ph(co.saat)+' saatleri arasında teslim edilir. Mesai dışında verilen siparişler ertesi gün ilk saatlerde hazırlanır veya seçtiğiniz zaman aralığında teslim edilir.</p>'
 +'<h2>Teslimat ücreti</h2><p>Teslimat ücreti adresinizin bulunduğu ilçeye göre hesaplanır ve ödeme adımında toplamda görürsünüz. '+C.delivery.freeOver+' ₺ ve üzeri siparişlerde teslimat ücretsizdir.</p><ul>'+z+'</ul><p><small>'+ph('Ücretler örnektir, kesinleşince güncellenecek')+'</small></p>'
 +'<h2>Teslimat sırasında</h2><ul><li>Lütfen adresi mahalle, sokak, bina ve daire numarasıyla eksiksiz yazın ve telefonunuza ulaşılabilir olun.</li><li>Alıcıya ulaşılamazsa kurye sizi arar; ulaşılamaması hâlinde sipariş geri getirilebilir ve yeniden teslimat ücrete tabi olabilir.</li><li>Teslim sırasında ürünleri kontrol edin; hasarlı ürün varsa kuryeye bildirin veya bize hemen yazın.</li><li>Balonlar şişirilmemiş olarak gönderilir; şişirilmiş balon talebi sipariş notunda belirtilmelidir.</li></ul>';}},
@@ -43,7 +43,7 @@ window.PAGES={
 +'<h2>Ödeme sorunları</h2><p>Ödeme alınamazsa siparişiniz oluşmaz. Kartınızdan çekim yapılıp sipariş görünmüyorsa bize ulaşın; tutar bankanız aracılığıyla iade edilir.</p>';}},
 
 "sss":{title:"Sık Sorulan Sorular",html:function(){return '<div class="faq">'
-+faqItem("Teslimat ne kadar sürer?","Mersin içinde siparişler aynı gün teslim edilir; hedefimiz ortalama "+C.delivery.minutes+" dakikadır. Yoğunluk, trafik ve adres uzaklığına göre değişebilir.")
++faqItem("Teslimat ne kadar sürer?","Mersin içinde siparişler aynı gün teslim edilir. Yoğunluk, trafik ve adres uzaklığına göre değişebilir.")
 +faqItem("Hangi bölgelere teslimat yapıyorsunuz?","Yalnızca Mersin: "+zones+".")
 +faqItem("Teslimat ücreti ne kadar?","İlçeye göre değişir ve ödeme adımında görürsünüz. "+C.delivery.freeOver+" ₺ ve üzeri siparişlerde ücretsizdir.")
 +faqItem("Balonlar şişirilmiş mi geliyor?","Hayır, balonlar şişirilmemiş olarak gönderilir. Şişirme talebinizi sipariş notuna yazabilirsiniz.")
@@ -60,7 +60,7 @@ window.PAGES={
 +'<h2>2. Konu</h2><p>İşbu sözleşmenin konusu, ALICI\'nın SATICI\'ya ait web sitesi üzerinden sipariş verdiği ürünlerin satışı ve teslimine ilişkin 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümlerinin uygulanmasıdır.</p>'
 +'<h2>3. Ürün ve bedel</h2><p>Ürünlerin cinsi, adedi, KDV dahil satış bedeli, teslimat ücreti ve toplam tutar sipariş özetinde belirtilmiştir.</p>'
 +'<h2>4. Ödeme</h2><p>Ödeme kredi/banka kartı ile ödeme kuruluşunun güvenli sayfasında yapılır. Ödeme gerçekleşmeden sipariş kesinleşmez.</p>'
-+'<h2>5. Teslimat</h2><p>Ürünler yalnızca Mersin il sınırları içinde, ALICI\'nın belirttiği adrese teslim edilir. Hedef teslimat süresi ortalama '+C.delivery.minutes+' dakikadır; bu süre bir hedeftir ve yasal azami süre olan 30 günü aşmaz. Teslimat masrafları sipariş toplamında gösterilir.</p>'
++'<h2>5. Teslimat</h2><p>Ürünler yalnızca Mersin il sınırları içinde, ALICI\'nın belirttiği adrese teslim edilir. Teslimat aynı gün yapılır ve yasal azami süre olan 30 günü aşmaz. Teslimat masrafları sipariş toplamında gösterilir.</p>'
 +'<h2>6. Cayma hakkı</h2><p>ALICI, teslim tarihinden itibaren 14 gün içinde cayma hakkını kullanabilir. Yönetmelikte sayılan istisnalar (kişiye özel ürünler, hijyen nedeniyle iadesi uygun olmayan açılmış ürünler vb.) için cayma hakkı kullanılamaz. Ayrıntılar “İade, İptal ve Cayma Hakkı” sayfasındadır. Bedel iadesi, cayma bildiriminden itibaren 14 gün içinde yapılır.</p>'
 +'<h2>7. Ayıplı mal</h2><p>ALICI, ayıplı ürünlerde 6502 sayılı Kanun\'un 11. maddesindeki seçimlik haklara sahiptir.</p>'
 +'<h2>8. Uyuşmazlık</h2><p>İşbu sözleşmeden doğan uyuşmazlıklarda, Ticaret Bakanlığı\'nca her yıl belirlenen parasal sınırlar dâhilinde ALICI\'nın yerleşim yerindeki Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri yetkilidir.</p>'
@@ -70,7 +70,7 @@ window.PAGES={
 +'<p><small>'+ph('Bu metin bir şablondur; yayına almadan önce bir hukukçuya kontrol ettirin.')+'</small></p>'
 +'<h2>Satıcı</h2><p>'+firm+' — '+ph(co.adres)+' — '+ph(co.tel)+' — '+ph(co.email)+'</p>'
 +'<h2>Ürün ve fiyat</h2><p>Ürünlerin temel nitelikleri, KDV dahil satış fiyatı ve teslimat ücreti ürün sayfasında ve sipariş özetinde yer alır.</p>'
-+'<h2>Ödeme ve teslimat</h2><p>Ödeme kredi/banka kartıyla yapılır. Teslimat Mersin içine, sipariş sırasında seçilen adrese yapılır; hedef süre ortalama '+C.delivery.minutes+' dakikadır.</p>'
++'<h2>Ödeme ve teslimat</h2><p>Ödeme kredi/banka kartıyla yapılır. Teslimat Mersin içine, sipariş sırasında seçilen adrese yapılır; teslimat aynı gün yapılır.</p>'
 +'<h2>Cayma hakkı</h2><p>Ürünün tesliminden itibaren 14 gün içinde gerekçe göstermeksizin cayma hakkınız vardır. Kişiye özel, hijyen açısından iadesi uygun olmayan açılmış ve şişirilmiş/kullanılmış ürünlerde cayma hakkı kullanılamaz. Cayma bildirimi '+ph(co.email)+' adresine yapılır.</p>'
 +'<h2>Şikâyet ve başvuru</h2><p>Şikâyet ve itirazlarınız için Tüketici Hakem Heyetleri ve Tüketici Mahkemelerine başvurabilirsiniz.</p>';}},
 

@@ -100,7 +100,7 @@ ul{margin:0;padding:0;list-style:none}
 
 /* ---------- layout bits ---------- */
 main{min-height:60vh}
-.view{animation:viewIn .55s var(--ease) both}
+.view{animation:viewIn .55s var(--ease) backwards}
 @keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .sec{padding:clamp(56px,8vw,104px) 0}
 .sec-soft{background:var(--soft)}
@@ -571,6 +571,7 @@ main{min-height:60vh}
   .rv{opacity:1;transform:none}
   .hero h1 .w>i{transform:none}
 }
+
 /* ---------- fuchsia header (centered large logo) + fuchsia footer ---------- */
 .hdr{background:var(--pink);border-bottom:0;backdrop-filter:none}
 .hdr.scrolled{box-shadow:0 10px 30px rgba(120,0,66,.28)}
@@ -614,4 +615,51 @@ main{min-height:60vh}
 }
 @media(max-width:620px){
   .logo img{width:72px;height:72px}
+}
+/* ---------- mobile-first (98% of visitors) ---------- */
+.bnav,.buybar{display:none}
+@media(max-width:960px){
+  .announce{display:none}
+  body{padding-bottom:88px}
+  .hdr{position:relative}
+  .hdr .track-l{display:none}
+  .hdr-main{padding:12px 0 14px}
+  .logo img,.hdr.scrolled .logo img{width:72px;height:72px}
+  .hdr .search input{height:56px}
+  .hdr .search button{width:44px;height:44px;top:6px}
+  .hdr .cart-btn{min-height:56px;padding:0 18px}
+  .bnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(23,18,26,.1)}
+  .bnav a,.bnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;border-radius:18px;font-weight:700;font-size:.85rem;color:var(--ink-2);-webkit-tap-highlight-color:transparent}
+  .bnav .ico{width:28px;height:28px}
+  .bnav a.on{color:var(--pink);background:var(--pink-xl)}
+  .bnav .cart-count{position:absolute;top:4px;left:calc(50% + 6px);min-width:24px;height:24px;font-size:.8rem}
+  .toasts{bottom:104px}
+  .cat-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;margin:0 calc(var(--pad)*-1);padding:8px var(--pad) 16px;scrollbar-width:none}
+  .cat-row::-webkit-scrollbar{display:none}
+  .cat{flex:0 0 124px;scroll-snap-align:start;font-size:1rem}
+  .cat .circ{max-width:124px}
+  .cat small{display:none}
+  .hero{padding-top:22px}
+  .hero-art{max-width:300px}
+  .hero-points{gap:14px 22px;margin-top:24px}
+  .sw em{display:none}
+  .card .qa{width:48px;height:48px;right:8px;bottom:8px}
+  .sec{padding:44px 0}
+  .buybar{display:flex;align-items:center;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:72;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(23,18,26,.12)}
+  .buybar .bp{font-family:var(--head);font-weight:800;font-size:1.55rem;line-height:1;white-space:nowrap}
+  .buybar .bp small{display:block;font-family:var(--body);font-size:.78rem;color:var(--muted);font-weight:600;margin-top:3px}
+  .buybar .btn{flex:1;min-height:60px;padding:0 16px}
+  body:has(.buybar) .bnav{display:none}
+  body:has(.buybar){padding-bottom:92px}
+  .pdp{padding-top:0}
+  .pinfo h1{font-size:1.9rem}
+  .vchip{min-height:56px}
+  .toolbar{gap:10px}
+  .hero-art,.hero-points{display:none}
+  .hero{padding-bottom:26px}
+  .crumbs{display:none}
+  .hero-cta .btn{width:100%}
+  body:has(.drawer.open) .toasts{display:none}
+  .hero .lead{margin:16px 0 22px;font-size:1.08rem}
+  .hero h1{font-size:clamp(2.5rem,12vw,3.4rem)}
 }
