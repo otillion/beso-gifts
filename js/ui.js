@@ -111,10 +111,19 @@ function optsHtml(p, vid, pk){
     h+='<div class="opt"><h4>Seçenek: <span>'+esc(v.label)+'</span></h4><div class="vchips">'+chips(p,vid)+'</div></div>';
   } else h+='<div style="height:14px"></div>';
   (p.pick||[]).forEach(function(g){
-    h+='<div class="opt"><h4>'+esc(g.n)+': <span>'+esc((pk&&pk[g.n])||"Seçin")+'</span></h4><div class="vchips picks">'+g.v.map(function(val){
+    h+='<div class="opt"><h4>'+esc(g.n)+': <span>'+esc((pk&&pk[g.n])||"Seçin")+'</span></h4><div class="vchips picks">'+pickVals(g,v).map(function(val){
       return '<button type="button" class="vchip pk'+(pk&&pk[g.n]===val?" on":"")+'" data-pg="'+esc(g.n)+'" data-pv="'+esc(val)+'">'+esc(val)+'</button>'; }).join("")+'</div></div>';
   });
   return h;
+}
+function pickVals(g, v){
+  var ex=g.x; if(!ex||!v||!v.o) return g.v; var hide=[];
+  Object.keys(ex).forEach(function(on){ var m=ex[on]; var cur=v.o[on]; if(cur!=null&&m[cur]) hide=hide.concat(m[cur]); });
+  return hide.length?g.v.filter(function(x){return hide.indexOf(x)<0;}):g.v;
+}
+function fixPicks(p, st){
+  if(!st.pk) return; var v=B.variantOf(p,st.vid);
+  (p.pick||[]).forEach(function(g){ if(st.pk[g.n]&&pickVals(g,v).indexOf(st.pk[g.n])<0) delete st.pk[g.n]; });
 }
 function pickVid(p, cur, g, val){
   var v=B.variantOf(p,cur), best=null, bs=-1;
@@ -122,12 +131,12 @@ function pickVid(p, cur, g, val){
   return best?best.id:cur;
 }
 function bindOpts(root, p, st, redraw){
-  $$("[data-og]",root).forEach(function(b){ b.onclick=function(){ if(b.classList.contains("na")) return; st.vid=pickVid(p,st.vid,b.dataset.og,b.dataset.ov); st.img=0; st.qty=1; redraw(); }; });
+  $$("[data-og]",root).forEach(function(b){ b.onclick=function(){ if(b.classList.contains("na")) return; st.vid=pickVid(p,st.vid,b.dataset.og,b.dataset.ov); fixPicks(p,st); st.img=0; st.qty=1; redraw(); }; });
   $$("[data-pv]",root).forEach(function(b){ b.onclick=function(){ st.pk=st.pk||{}; st.pk[b.dataset.pg]=b.dataset.pv; redraw(); }; });
   $$(".vchip[data-vid]",root).forEach(function(b){ b.onclick=function(){ if(b.classList.contains("na")) return; st.vid=b.dataset.vid; st.img=0; st.qty=1; redraw(); }; });
 }
 function cartKey(p, st){
-  var ps=p.pick||[]; if(!ps.length) return st.vid;
+  var ps=p.pick||[]; if(!ps.length) return st.vid; fixPicks(p,st);
   var vals=[]; for(var i=0;i<ps.length;i++){ var x=st.pk&&st.pk[ps[i].n]; if(!x){ B.toast("Lütfen "+ps[i].n+" seçin"); var el=document.querySelector(".picks"); if(el&&el.scrollIntoView) el.scrollIntoView({behavior:"smooth",block:"center"}); return null; } vals.push(x); }
   return st.vid+"|"+vals.join("/");
 }
