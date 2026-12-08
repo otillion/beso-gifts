@@ -182,5 +182,5 @@ window.addEventListener("hashchange", render);
 
 window.B = {CAT:CAT,C:C,$:$,$$:$$,esc:esc,money:money,lsGet:lsGet,lsSet:lsSet,trLower:trLower,byId:byId,bySlug:bySlug,catName:catName,themeName:themeName,visible:visible,variantOf:variantOf,totalStock:totalStock,prices:prices,colorFor:colorFor,
   cartLines:cartLines,cartCount:cartCount,subtotal:subtotal,addToCart:addToCart,setQty:setQty,clearCart:clearCart,onCart:function(f){listeners.push(f);},zoneById:zoneById,lineLabel:lineLabel,deliveryFee:deliveryFee,
-  API:API,toast:toast,flyTo:flyTo,confetti:confetti,reveal:reveal,icon:icon,balloon:balloon,route:route,go:go,render:render,closeAll:closeAll};
+  INV:INV,API:API,toast:toast,flyTo:flyTo,confetti:confetti,reveal:reveal,icon:icon,balloon:balloon,route:route,go:go,render:render,closeAll:closeAll};
 })();

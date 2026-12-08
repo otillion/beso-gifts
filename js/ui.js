@@ -54,10 +54,11 @@ function card(p, i){
   var tag = st<=0 ? '<span class="tag out">Tükendi</span>' : '';
   var sw="";
   if(p.variants.length>1){
-    var dots=p.variants.slice(0,5).map(function(v){ var c=B.colorFor(v.label); return c?'<i style="--c:'+c+'" title="'+esc(v.label)+'"></i>':""; }).join("");
-    sw='<div class="sw">'+dots+'<em>'+p.variants.length+' seçenek</em></div>';
+    var seen={},cols=[]; p.variants.forEach(function(v){ var nm=(v.o&&(v.o.Renk||v.o["Renk"]))||v.label; if(seen[nm])return; seen[nm]=1; var c=B.colorFor(nm); if(c) cols.push('<i style="--c:'+c+'" title="'+esc(nm)+'"></i>'); });
+    var more=cols.length>5?'<em>+'+(cols.length-5)+'</em>':'';
+    sw=cols.length?'<div class="sw">'+cols.slice(0,5).join("")+more+'</div>':'';
   }
-  var price=(pr.min!==pr.max?'<small>başlayan</small>':'')+money(pr.min);
+  var price=money(pr.min)+(pr.min!==pr.max?'<small>\'den başlayan</small>':'');
   var bg=im&&im.bg?' style="background:'+im.bg+'"':"";
   return '<article class="card rv" style="--d:'+((i||0)%4)*0.06+'s">'
    +'<a class="ph'+(im&&im.bg?" has-bg":"")+'"'+bg+' href="#/urun/'+p.slug+'" aria-label="'+esc(p.name)+'">'+tag
@@ -65,6 +66,24 @@ function card(p, i){
    +(im2?'<img class="alt" src="'+im2.src+'" alt="" loading="lazy" width="400" height="400">':'')+'</a>'
    +(st>0?'<button class="qa" data-qa="'+p.id+'" aria-label="Sepete ekle: '+esc(p.name)+'">'+icon("plus")+'</button>':'')
    +'<div class="info"><a class="nm" href="#/urun/'+p.slug+'">'+esc(p.name)+'</a>'+sw+'<div class="row"><span class="price">'+price+'</span></div></div></article>';
+}
+
+/* ---------- customer reviews (entered by the shop from real customers, managed in admin) ---------- */
+function reviews(pid){ var r=(B.INV.reviews||[]).filter(function(x){return x.on!==false&&x.text;}); return pid?r.filter(function(x){return x.pid===pid;}):r; }
+function stars(n){ n=Math.round(n||5); var h=""; for(var i=1;i<=5;i++) h+='<i class="'+(i<=n?"on":"")+'">★</i>'; return '<span class="stars" aria-label="'+n+' / 5">'+h+'</span>'; }
+function revHtml(list){ return '<div class="revs">'+list.map(function(r){ var p=r.pid&&B.byId[r.pid]; return '<figure class="rev rv">'+stars(r.stars)+'<blockquote>“'+esc(r.text)+'”</blockquote><figcaption><b>'+esc(r.name||"Müşterimiz")+'</b>'+(p?'<a href="#/urun/'+p.slug+'">'+esc(p.name)+'</a>':'')+'</figcaption></figure>'; }).join("")+'</div>'; }
+
+/* ---------- complementary products (cross-sell) ---------- */
+var COMP={"folyo-balon":["balon-aksesuar","konfeti","mum-pasta"],"lateks-balon":["balon-aksesuar","konfeti","susler"],"balon-aksesuar":["lateks-balon","folyo-balon","konfeti"],"tabak-bardak":["sofra","mum-pasta","susler"],"sofra":["tabak-bardak","mum-pasta","konfeti"],"mum-pasta":["konfeti","folyo-balon","susler"],"konfeti":["folyo-balon","mum-pasta","lateks-balon"],"susler":["lateks-balon","konfeti","folyo-balon"],"aksesuar":["konfeti","susler","mum-pasta"]};
+function complements(pids, n){
+  var ex={}, cats=[]; pids.forEach(function(id){ ex[id]=1; var p=B.byId[id]; if(p) (COMP[p.cat]||[]).forEach(function(c){ if(cats.indexOf(c)<0) cats.push(c); }); });
+  pids.forEach(function(id){ var p=B.byId[id]; if(p){ var i=cats.indexOf(p.cat); if(i>-1) cats.splice(i,1); } });
+  var pools=cats.map(function(c){ return B.visible().filter(function(p){ return p.cat===c && !ex[p.id] && B.totalStock(p)>0; }); });
+  var out=[], k=0; while(out.length<n && pools.some(function(x){return x.length;})){ var pl=pools[k%pools.length]; if(pl.length) out.push(pl.shift()); k++; }
+  return out;
+}
+function sugHtml(list){
+  return '<div class="sug"><h5>Yanına iyi gider</h5><div class="sug-row">'+list.map(function(p){ var im=p.images[0]; return '<div class="sg"><a href="#/urun/'+p.slug+'" data-close><img src="'+im.src+'" alt="" loading="lazy"></a><span class="nm">'+esc(p.name)+'</span><b>'+money(B.prices(p).min)+'</b><button type="button" class="btn btn-line sm" data-sug="'+p.id+'">'+icon("plus")+' Ekle</button></div>'; }).join("")+'</div></div>';
 }
 
 /* ---------- cart drawer ---------- */
@@ -82,7 +101,7 @@ function renderDrawer(){
       return '<div class="line"><a class="t" href="#/urun/'+l.p.slug+'" data-close><img src="'+im.src+'" alt=""></a><div><div class="nm">'+esc(l.p.name)+'</div>'+(l.label?'<div class="var">'+esc(l.label)+'</div>':'')
       +'<div class="bt"><div class="qty sm"><button data-qty="-1" data-pid="'+l.pid+'" data-vid="'+l.vid+'" aria-label="Azalt">'+icon("minus")+'</button><b>'+l.qty+'</b><button data-qty="1" data-pid="'+l.pid+'" data-vid="'+l.vid+'" aria-label="Arttır">'+icon("plus")+'</button></div><span class="lp">'+money(l.line)+'</span></div>'
       +'<button class="rm" data-rm data-pid="'+l.pid+'" data-vid="'+l.vid+'">Kaldır</button></div></div>';
-    }).join("")+'</div>';
+    }).join("")+(function(){ var sg=complements(lines.map(function(l){return l.pid;}),3); return sg.length?sugHtml(sg):""; })()+'</div>';
   }
   var foot=lines.length?'<footer><div class="sum total"><span>Ara toplam</span><span>'+money(sub)+'</span></div><p class="note">Teslimat ücreti, adresinizdeki ilçeye göre ödeme adımında hesaplanır.</p><a class="btn btn-pink btn-lg btn-block" href="#/odeme" data-close>Güvenli ödemeye geç '+icon("arrow")+'</a></footer>':'';
   d.innerHTML='<header><h3>Sepetim ('+cnt+')</h3><button class="xbtn" data-close aria-label="Kapat">'+icon("x")+'</button></header>'+body+foot;
@@ -168,6 +187,7 @@ function openQuick(pid){
 function bind(){
   document.addEventListener("click", function(e){
     var t=e.target;
+    var sgb=t.closest("[data-sug]"); if(sgb){ e.preventDefault(); var sp=B.byId[sgb.dataset.sug]; if(sp.variants.length===1&&!(sp.pick&&sp.pick.length)){ B.addToCart(sp.id,sp.variants[0].id,1); B.toast("Sepete eklendi"); renderDrawer(); } else { closeDrawer(); openQuick(sp.id); } return; }
     var q=t.closest("[data-qa]"); if(q){ e.preventDefault(); var p=B.byId[q.dataset.qa]; if(p.variants.length===1&&!(p.pick&&p.pick.length)){ var v=p.variants[0]; B.addToCart(p.id,v.id,1); B.flyTo(q.closest(".card").querySelector(".ph"), p.images[0].src); B.toast("Sepete eklendi"); setTimeout(openDrawer,650); } else openQuick(p.id); return; }
     if(t.closest("[data-open-cart]")){ openDrawer(); return; }
     if(t.closest("[data-close]")||t.id==="scrim"||t.id==="modal"){ closeDrawer(); return; }
@@ -183,5 +203,5 @@ function bind(){
   B.onCart(function(){ var cc=$("#cartCount"); if(cc) cc.textContent=B.cartCount(); var c2=$("#cartCount2"); if(c2) c2.textContent=B.cartCount(); if($("#drawer").classList.contains("open")) renderDrawer(); });
 }
 
-B.ui={shell:shell,card:card,bind:bind,renderDrawer:renderDrawer,openDrawer:openDrawer,closeDrawer:closeDrawer,chips:chips,stockLine:stockLine,optsHtml:optsHtml,bindOpts:bindOpts,cartKey:cartKey,telHref:telHref,waHref:waHref};
+B.ui={complements:complements,sugHtml:sugHtml,reviews:reviews,stars:stars,revHtml:revHtml,shell:shell,card:card,bind:bind,renderDrawer:renderDrawer,openDrawer:openDrawer,closeDrawer:closeDrawer,chips:chips,stockLine:stockLine,optsHtml:optsHtml,bindOpts:bindOpts,cartKey:cartKey,telHref:telHref,waHref:waHref};
 })();
