@@ -28,5 +28,5 @@ window.CFG = {
     ]
   },
   lowStock: 5,
-  clarity: ""             // Microsoft Clarity proje kimliği (örn: "abc123xyz") — boşsa analiz kapalı
+  clarity: "zqe2mjver9"           // Microsoft Clarity proje kimliği (örn: "abc123xyz") — boşsa analiz kapalı
 };
