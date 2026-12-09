@@ -708,3 +708,8 @@ main{min-height:60vh}
   .theme .imgs img:nth-child(2){right:70px;left:auto;bottom:14px;transform:rotate(-6deg);width:84px;height:84px}
   .theme .go{right:auto;left:0;bottom:auto;top:auto;position:relative;margin-top:12px;width:44px;height:44px}
 }
+
+.consent{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:90;background:#fff;border-radius:22px;box-shadow:0 12px 40px rgba(23,18,26,.22);padding:18px 18px 16px;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.consent p{margin:0;font-size:1rem;line-height:1.5}.consent a{color:var(--pink);font-weight:700;text-decoration:underline}
+.consent .cbtn{display:flex;gap:10px}.consent .btn{flex:1;min-height:52px}
+@media(min-width:900px){.consent{bottom:24px}}
