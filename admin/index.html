@@ -168,7 +168,7 @@ textarea:focus,.form select:focus{outline:0;border-color:var(--pink)}
 <main id="view"></main>
 </div>
 
-<script src="../data/catalog.js?v=4"></script>
+<script src="../data/catalog.js?v=5"></script>
 <script>document.write('<script src="../data/inventory.js?t='+Date.now()+'"><\/script>')</script>
 <script>
 (function(){
@@ -212,7 +212,7 @@ var T={
   storeSales:"مبيعات المحل",webOrders:"طلبات الموقع (هذا المتصفح فقط)",noSales:"لا توجد مبيعات بعد",noOrders:"لا توجد طلبات",
   status:{alindi:"تم الاستلام",hazirlaniyor:"قيد التحضير",yolda:"في الطريق",teslim:"تم التسليم"},
   undo:"إلغاء البيع (إرجاع الكمية)",
-  s_gen:"عام",s_demo:"وضع تجريبي (الدفع محاكاة)",s_free:"حد التوصيل المجاني (₺)",s_min:"مدة التوصيل المستهدفة (دقيقة)",
+  s_gen:"عام",s_clar:"Microsoft Clarity (خريطة الضغطات وتسجيل الجلسات)",s_clarId:"رقم المشروع (Project ID)",s_clarHelp:"افتح clarity.microsoft.com ← مشروع جديد ← انسخ الـ Project ID من الإعدادات (Settings ← Setup) والصقه هنا، ثم احفظ وانشر. يشتغل فقط للزوار الذين يوافقون على الكوكيز.",s_clarOpen:"افتح لوحة Clarity",c_clar:"ربط Microsoft Clarity (تحليل سلوك الزوار)",s_demo:"وضع تجريبي (الدفع محاكاة)",s_free:"حد التوصيل المجاني (₺)",s_min:"مدة التوصيل المستهدفة (دقيقة)",
   s_zones:"رسوم التوصيل حسب المنطقة (₺)",s_co:"بيانات المحل",s_unvan:"الاسم التجاري",s_vd:"الدائرة الضريبية",s_vn:"الرقم الضريبي",s_adr:"العنوان",s_tel:"الهاتف",s_wa:"واتساب (بالأرقام مع 90، مثال 905001234567)",s_mail:"الإيميل",s_saat:"أوقات العمل",
   s_pub:"النشر على GitHub",s_repo:"المستودع (owner/repo)",s_branch:"الفرع",s_token:"رمز GitHub (Fine-grained، صلاحية Contents: Read and write)",s_pin:"تغيير الرمز السري",
   s_exp:"نسخ احتياطي",s_export:"تنزيل ملف النسخة الاحتياطية",s_import:"استيراد نسخة",saveSet:"حفظ الإعدادات",
@@ -248,7 +248,7 @@ var T={
   storeSales:"Mağaza satışları",webOrders:"Site siparişleri (yalnızca bu tarayıcı)",noSales:"Henüz satış yok",noOrders:"Sipariş yok",
   status:{alindi:"Alındı",hazirlaniyor:"Hazırlanıyor",yolda:"Yolda",teslim:"Teslim edildi"},
   undo:"Satışı iptal et (stoğu geri ver)",
-  s_gen:"Genel",s_demo:"Demo modu (ödeme simülasyon)",s_free:"Ücretsiz teslimat sınırı (₺)",s_min:"Hedef teslimat süresi (dk)",
+  s_gen:"Genel",s_clar:"Microsoft Clarity (ısı haritası ve oturum kaydı)",s_clarId:"Proje kimliği (Project ID)",s_clarHelp:"clarity.microsoft.com → Yeni proje → Settings → Setup içindeki Project ID'yi buraya yapıştırın, kaydedip yayınlayın. Yalnızca çerez onayı veren ziyaretçilerde çalışır.",s_clarOpen:"Clarity panelini aç",c_clar:"Microsoft Clarity bağla (ziyaretçi davranışı)",s_demo:"Demo modu (ödeme simülasyon)",s_free:"Ücretsiz teslimat sınırı (₺)",s_min:"Hedef teslimat süresi (dk)",
   s_zones:"Bölgeye göre teslimat ücreti (₺)",s_co:"İşletme bilgileri",s_unvan:"Ticari ünvan",s_vd:"Vergi dairesi",s_vn:"Vergi no",s_adr:"Adres",s_tel:"Telefon",s_wa:"WhatsApp (90 ile rakam, örn 905001234567)",s_mail:"E-posta",s_saat:"Çalışma saatleri",
   s_pub:"GitHub'a yayın",s_repo:"Depo (owner/repo)",s_branch:"Dal",s_token:"GitHub anahtarı (Fine-grained, Contents: Read and write)",s_pin:"PIN değiştir",
   s_exp:"Yedek",s_export:"Yedek dosyasını indir",s_import:"Yedek içe aktar",saveSet:"Ayarları kaydet",
@@ -405,7 +405,7 @@ function drawHome(v){
   var topL=Object.keys(top).sort(function(a,b){return top[b].q-top[a].q;}).slice(0,6);
   var outs=[],lows=[],un=0;PROD.forEach(function(p){if(!pOnline(p))return;var es=p.variants.map(vEff);if(es.some(function(e){return e.unset;}))un++;if(es.every(function(e){return e.stock<=0;}))outs.push(p);else if(es.some(function(e){return e.stock<=0||e.stock<=LOW;}))lows.push(p);});
   var co=(INV.cfg&&INV.cfg.company)||{},gh=get("beso_admin_gh",{});
-  var checks=[[!un,t("c_prices"),"stock",function(){F.flt="unset";}],[!!(co.unvan&&co.tel&&co.adres),t("c_company"),"set"],[!!(gh.repo&&gh.token),t("c_github"),"set"],[INV.reviews.length>0,t("c_reviews"),"rev"],[INV.cfg.demo===false,t("c_demo"),"set"]];
+  var checks=[[!un,t("c_prices"),"stock",function(){F.flt="unset";}],[!!(co.unvan&&co.tel&&co.adres),t("c_company"),"set"],[!!(gh.repo&&gh.token),t("c_github"),"set"],[INV.reviews.length>0,t("c_reviews"),"rev"],[!!(INV.cfg&&INV.cfg.clarity),t("c_clar"),"set"],[INV.cfg.demo===false,t("c_demo"),"set"]];
   var done=checks.filter(function(c){return c[0];}).length;
   function stat(b,l,sub){return '<div class="stat"><b>'+b+'</b><span>'+l+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>';}
   function plink(p){return '<button class="pl" data-goto="'+p.id+'"><span class="th s"><img src="'+imgSrc(p.images[0].src)+'" alt=""></span><span>'+esc(p.name)+'</span><b>'+p.variants.map(vEff).reduce(function(a,e){return a+e.stock;},0)+'</b></button>';}
@@ -503,6 +503,7 @@ function drawSet(v){
    +'<label style="display:flex;gap:12px;align-items:center"><button class="sw'+((c.demo==null?true:c.demo)?" on":"")+'" id="demo" type="button"></button> '+t("s_demo")+'</label>'
    +inp("free",t("s_free"),c.freeOver!=null?c.freeOver:750,"number")
    +'<b>'+t("s_zones")+'</b>'+Object.keys(ZN).map(function(k){return inp("z_"+k,ZN[k],z[k]!=null?z[k]:({yenisehir:50,mezitli:60,toroslar:60,akdeniz:70})[k],"number");}).join("")+'</div></div>'
+   +'<div class="card"><h3 style="margin-top:0">'+t("s_clar")+'</h3><div class="note" style="margin-bottom:12px">'+t("s_clarHelp")+'</div><div class="form">'+inp("clar",t("s_clarId"),c.clarity||"")+'<a class="btn line sm" href="https://clarity.microsoft.com/projects" target="_blank" rel="noopener">'+t("s_clarOpen")+' ↗</a></div></div>'
    +'<div class="card"><h3 style="margin-top:0">'+t("s_co")+'</h3><div class="form">'
    +inp("c_unvan",t("s_unvan"),co.unvan)+inp("c_vd",t("s_vd"),co.vergiDairesi)+inp("c_vn",t("s_vn"),co.vergiNo)+inp("c_adres",t("s_adr"),co.adres)+inp("c_tel",t("s_tel"),co.tel)+inp("c_wa",t("s_wa"),co.telRaw)+inp("c_mail",t("s_mail"),co.email)+inp("c_saat",t("s_saat"),co.saat)+'</div></div>'
    +'<div class="card"><h3 style="margin-top:0">'+t("catMgr")+'</h3><div class="form" id="catBox">'+cats().map(function(c){return '<div class="row"><input data-cn="'+c.id+'" value="'+esc(c.name)+'" style="flex:1"><button class="btn bad sm" data-cd="'+c.id+'">'+t("del")+'</button></div>';}).join("")+'<div class="row"><input id="ncn" placeholder="'+esc(t("newCat"))+'" style="flex:1"><button class="btn sm" id="ncb">'+t("addCat")+'</button></div></div></div>'
@@ -518,7 +519,7 @@ function drawSet(v){
   $("#ncb").onclick=function(){var nm=$("#ncn").value.trim();if(!nm)return;var id=slugify(nm),l=clone(cats());while(l.some(function(c){return c.id===id;}))id+="-2";l.push({id:id,name:nm});saveCats(l);drawSet(v);};
   $("#saveSet").onclick=function(){
     var n=function(id){return $("#"+id).value.trim();};
-    INV.cfg={demo:$("#demo").classList.contains("on"),freeOver:Number(n("free")),zones:{},
+    INV.cfg={demo:$("#demo").classList.contains("on"),freeOver:Number(n("free")),zones:{},clarity:n("clar").replace(/[^a-zA-Z0-9]/g,""),
       company:{unvan:n("c_unvan"),vergiDairesi:n("c_vd"),vergiNo:n("c_vn"),adres:n("c_adres"),tel:n("c_tel"),telRaw:n("c_wa").replace(/\D/g,""),email:n("c_mail"),saat:n("c_saat")}};
     Object.keys(ZN).forEach(function(k){INV.cfg.zones[k]=Number(n("z_"+k));});persist();toast(t("saved"));};
   $("#ghSave").onclick=function(){set("beso_admin_gh",{repo:$("#gh_repo").value.trim(),branch:$("#gh_branch").value.trim()||"main",token:$("#gh_token").value.trim()});toast(t("saved"));};
