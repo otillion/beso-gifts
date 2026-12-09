@@ -21,6 +21,7 @@ try{ var LOC = JSON.parse(localStorage.getItem("beso_inv")||"null"); if(LOC && (
     if(g.minutes!=null) C.delivery.minutes=Number(g.minutes);
     if(g.zones){ C.delivery.zones.forEach(function(z){ if(g.zones[z.id]!=null) z.fee=Number(g.zones[z.id]); }); }
     if(g.demo!=null) C.demo=!!g.demo;
+    if(g.clarity) C.clarity=String(g.clarity).trim();
   }
   if(INV.cats && INV.cats.length) CAT.categories = INV.cats.map(function(c){ return {id:c.id,name:c.name}; });
   var prod=INV.prod||{}, del=INV.del||{}, have={};

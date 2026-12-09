@@ -85,7 +85,8 @@ window.PAGES={
 
 "cerez-politikasi":{title:"Çerez Politikası",upd:UPD,html:function(){return ''
 +'<p>Sitemiz, sepetinizi ve sipariş bilgilerinizi hatırlamak için tarayıcınızın yerel depolama alanını kullanır; bunlar sitenin çalışması için zorunludur.</p>'
-+'<ul><li><b>Zorunlu:</b> sepet içeriği ve sipariş formunda girdiğiniz bilgilerin hatırlanması.</li><li><b>Analitik/pazarlama:</b> '+ph('Bu tür çerezler eklenirse burada açıklanacak ve onayınız istenecektir.')+'</li></ul>'
++'<ul><li><b>Zorunlu:</b> sepet içeriği ve sipariş formunda girdiğiniz bilgilerin hatırlanması.</li><li><b>Analitik (isteğe bağlı):</b> yalnızca onay vermeniz hâlinde Microsoft Clarity kullanılır. Clarity; tıklama, kaydırma ve sayfa gezinme bilgilerini anonim olarak toplayarak sitemizin nasıl kullanıldığını anlamamıza yardımcı olur (ısı haritaları ve oturum tekrarları). Form alanlarına yazdığınız bilgiler maskelenir ve kaydedilmez. Veriler Microsoft tarafından işlenir (<a href="https://privacy.microsoft.com/tr-tr/privacystatement" target="_blank" rel="noopener">Microsoft Gizlilik Bildirimi</a>).</li></ul>'
++'<p>Tercihinizi istediğiniz zaman değiştirebilirsiniz: <button type="button" class="btn btn-line sm" onclick="window.besoConsentReset&&window.besoConsentReset()">Çerez tercihini sıfırla</button></p>'
 +'<p>Tarayıcı ayarlarınızdan çerezleri ve site verilerini silebilirsiniz; bu durumda sepetiniz sıfırlanır.</p>';}}
 };
 })();

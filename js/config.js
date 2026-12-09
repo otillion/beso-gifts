@@ -27,5 +27,6 @@ window.CFG = {
       { id: "akdeniz",   name: "Akdeniz",   fee: 70 }
     ]
   },
-  lowStock: 5
+  lowStock: 5,
+  clarity: ""             // Microsoft Clarity proje kimliği (örn: "abc123xyz") — boşsa analiz kapalı
 };
