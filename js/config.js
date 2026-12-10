@@ -18,7 +18,7 @@ window.CFG = {
   },
   delivery: {
     minutes: 60,
-    window: "1–2 saat",    // vaat edilen teslimat süresi (bölgeye göre)
+    window: "40 dk–2 saat",    // vaat edilen teslimat süresi (bölgeye göre)
     open: 9, close: 22,    // çalışma saatleri (sipariş bu saatlerde hazırlanır)
     cutoff: 20,
     freeOver: 1500,        // bu tutar ve üstü ücretsiz teslimat

@@ -13,7 +13,7 @@ function shell(){
   var mthemes=B.CAT.themes.map(function(t){ return '<a href="#/magaza?tema='+t.id+'">'+esc(t.name)+'</a>'; }).join("");
   var zones=C.delivery.zones.map(function(z){return z.name;}).join(", ");
   var html=''
-  +'<div class="announce"><div class="wrap"><span class="live"><i class="dot"></i> Mersin içi 1–2 saatte teslimat</span><span class="right"><a href="#/sayfa/teslimat">Teslimat bilgileri</a> &nbsp;·&nbsp; <a href="#/siparis-takip">Sipariş takibi</a></span></div></div>'
+  +'<div class="announce"><div class="wrap"><span class="live"><i class="dot"></i> Mersin içi 40 dk–2 saatte teslimat</span><span class="right"><a href="#/sayfa/teslimat">Teslimat bilgileri</a> &nbsp;·&nbsp; <a href="#/siparis-takip">Sipariş takibi</a></span></div></div>'
   +'<header class="hdr" id="hdr"><div class="wrap"><div class="hdr-main">'
   +'<button class="burger" id="burger" aria-label="Menüyü aç">'+icon("menu")+'</button>'
   +'<a class="logo" href="#/" aria-label="'+esc(C.brand)+' ana sayfa"><img src="img/logo.webp" alt="'+esc(C.brand)+'" height="96"></a>'
@@ -29,11 +29,11 @@ function shell(){
   +'<li><button class="nl" type="button">Parti Temaları '+icon("caret","caret")+'</button><div class="drop">'+themes+'</div></li>'
   +'<li><a class="nl" href="#/paketler">Koleksiyonlar</a></li>'
   +'<li class="spacer"></li>'
-  +'<li><a class="nl hot" href="#/sayfa/teslimat">'+icon("bolt")+' 1–2 Saatte Teslimat</a></li>'
+  +'<li><a class="nl hot" href="#/sayfa/teslimat">'+icon("bolt")+' 40 dk–2 saatte Teslimat</a></li>'
   +'</ul></div></nav></header>'
   +'<main id="app" tabindex="-1"></main>'
   +'<footer class="ft"><div class="wrap">'
-  +'<div class="ft-top"><div class="about"><img src="img/logo.webp" alt="'+esc(C.brand)+'"><p>Doğum günü, baby shower, söz, nişan, mezuniyet… Her kutlama için balon ve parti malzemeleri. Mersin içine 1–2 saatte teslimat.</p></div>'
+  +'<div class="ft-top"><div class="about"><img src="img/logo.webp" alt="'+esc(C.brand)+'"><p>Doğum günü, baby shower, söz, nişan, mezuniyet… Her kutlama için balon ve parti malzemeleri. Mersin içine 40 dk–2 saatte teslimat.</p></div>'
   +'<div><h4>Alışveriş</h4><ul><li><a href="#/magaza">Tüm ürünler</a></li>'+B.CAT.categories.slice(0,5).map(function(c){return '<li><a href="#/magaza?cat='+c.id+'">'+esc(c.name)+'</a></li>';}).join("")+'<li><a href="#/paketler">Koleksiyonlar</a></li></ul></div>'
   +'<div><h4>Müşteri hizmetleri</h4><ul><li><a href="#/siparis-takip">Sipariş takibi</a></li><li><a href="#/sayfa/teslimat">Teslimat bilgileri</a></li><li><a href="#/sayfa/iade-ve-iptal">İade ve iptal</a></li><li><a href="#/sayfa/odeme-guvenligi">Ödeme güvenliği</a></li><li><a href="#/sayfa/sss">Sık sorulan sorular</a></li><li><a href="#/sayfa/iletisim">İletişim</a></li></ul></div>'
   +'<div><h4>Kurumsal</h4><ul><li><a href="#/sayfa/hakkimizda">Hakkımızda</a></li><li><a href="#/sayfa/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a></li><li><a href="#/sayfa/on-bilgilendirme">Ön bilgilendirme formu</a></li><li><a href="#/sayfa/gizlilik-ve-kvkk">Gizlilik ve KVKK</a></li><li><a href="#/sayfa/cerez-politikasi">Çerez politikası</a></li></ul></div></div>'
@@ -94,7 +94,7 @@ function renderDrawer(){
   var free=C.delivery.freeOver, rem=Math.max(0,free-sub), pct=Math.min(100,sub/free*100);
   var body;
   if(!lines.length){
-    body='<div class="lines"><div class="cart-empty"><svg viewBox="0 0 100 150">'+B.balloon("#E40981","#B0065F").replace(/<\/?svg[^>]*>/g,"")+'</svg><h4>Sepetiniz boş</h4><p>Kutlamanıza uygun ürünleri keşfedin, 1–2 saat içinde kapınızda.</p><a class="btn btn-pink mt-s" href="#/magaza" data-close>Alışverişe başla</a></div></div>';
+    body='<div class="lines"><div class="cart-empty"><svg viewBox="0 0 100 150">'+B.balloon("#E40981","#B0065F").replace(/<\/?svg[^>]*>/g,"")+'</svg><h4>Sepetiniz boş</h4><p>Kutlamanıza uygun ürünleri keşfedin, 40 dk–2 saat içinde kapınızda.</p><a class="btn btn-pink mt-s" href="#/magaza" data-close>Alışverişe başla</a></div></div>';
   } else {
     body='<div class="free-bar" style="--p:'+pct+'%">'+(rem>0?'Ücretsiz teslimat için <b>'+money(rem)+'</b> daha ekleyin':'🎉 Teslimat ücretsiz!')+'<div class="track"><i></i></div></div><div class="lines">'
     +lines.map(function(l){
