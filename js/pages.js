@@ -114,8 +114,9 @@ B.route(/^\/$/, function(){
 var PAGE=24;
 B.route(/^\/magaza$/, function(m,q){
   var list=B.visible().slice();
-  var cat=q.cat||"", tema=q.tema||"", s=(q.q||"").trim(), sort=q.sort||"", n=Number(q.n)||PAGE;
+  var cat=q.cat||"", alt=q.alt||"", tema=q.tema||"", s=(q.q||"").trim(), sort=q.sort||"", n=Number(q.n)||PAGE;
   if(cat) list=list.filter(function(p){return p.cat===cat;});
+  if(cat&&alt) list=list.filter(function(p){return p.sub===alt;});
   if(tema) list=list.filter(function(p){return p.themes.indexOf(tema)>-1;});
   if(s){ var toks=B.trLower(s).split(/\s+/); list=list.filter(function(p){ return toks.every(function(t){return p._hay.indexOf(t)>-1;}); }); }
   var inStock=function(p){return B.totalStock(p)>0?0:1;};
@@ -124,13 +125,15 @@ B.route(/^\/magaza$/, function(m,q){
     return inStock(a)-inStock(b)|| (a.id<b.id?-1:1);
   });
   var total=list.length, shown=list.slice(0,n);
-  function link(extra){ var o={cat:cat,tema:tema,q:s,sort:sort}; for(var k in extra) o[k]=extra[k]; var parts=[]; for(var k2 in o){ if(o[k2]) parts.push(k2+"="+encodeURIComponent(o[k2])); } return "#/magaza"+(parts.length?"?"+parts.join("&"):""); }
+  function link(extra){ var o={cat:cat,alt:alt,tema:tema,q:s,sort:sort}; for(var k in extra) o[k]=extra[k]; var parts=[]; for(var k2 in o){ if(o[k2]) parts.push(k2+"="+encodeURIComponent(o[k2])); } return "#/magaza"+(parts.length?"?"+parts.join("&"):""); }
   var all=B.visible();
-  var fcats='<a href="'+link({cat:""})+'" class="'+(!cat?"on":"")+'">Tümü <small>'+all.length+'</small></a>'+B.CAT.categories.map(function(c){ var k=all.filter(function(p){return p.cat===c.id;}).length; return k?'<a href="'+link({cat:c.id})+'" class="'+(cat===c.id?"on":"")+'">'+esc(c.name)+' <small>'+k+'</small></a>':""; }).join("");
+  var fcats='<a href="'+link({cat:"",alt:""})+'" class="'+(!cat?"on":"")+'">Tümü <small>'+all.length+'</small></a>'+B.CAT.categories.map(function(c){ var k=all.filter(function(p){return p.cat===c.id;}).length; return k?'<a href="'+link({cat:c.id,alt:""})+'" class="'+(cat===c.id?"on":"")+'">'+esc(c.name)+' <small>'+k+'</small></a>':""; }).join("");
   var fthemes=B.CAT.themes.map(function(t){ var k=all.filter(function(p){return p.themes.indexOf(t.id)>-1;}).length; return k?'<a href="'+link({tema:tema===t.id?"":t.id})+'" class="'+(tema===t.id?"on":"")+'">'+esc(t.name)+' <small>'+k+'</small></a>':""; }).join("");
-  var chips='<div class="chips"><a href="'+link({cat:""})+'" class="'+(!cat?"on":"")+'">Tümü</a>'+B.CAT.categories.map(function(c){return '<a href="'+link({cat:c.id})+'" class="'+(cat===c.id?"on":"")+'">'+esc(c.name)+'</a>';}).join("")+'</div>';
-  var title=s?'“'+esc(s)+'” için sonuçlar':(cat?esc(B.catName[cat]):(tema?esc(B.themeName[tema]):"Tüm Ürünler"));
-  var html='<div class="wrap"><div class="shop-head"><div class="crumbs"><a href="#/">Ana Sayfa</a><span class="sep">/</span><span>Mağaza</span></div><h1>'+title+'</h1><p>Seçin, sepete atın — Mersin içinde 40 dk–2 saat içinde kapınızda.</p></div>'+chips
+  var chips='<div class="chips"><a href="'+link({cat:"",alt:""})+'" class="'+(!cat?"on":"")+'">Tümü</a>'+B.CAT.categories.map(function(c){return '<a href="'+link({cat:c.id,alt:""})+'" class="'+(cat===c.id?"on":"")+'">'+esc(c.name)+'</a>';}).join("")+'</div>';
+  var subl=(cat&&B.CAT.subs&&B.CAT.subs[cat])||[], inCat=B.visible().filter(function(p){return p.cat===cat;});
+  var subchips=subl.length?'<div class="subchips"><a href="'+link({alt:""})+'" class="'+(!alt?"on":"")+'">Hepsi <small>'+inCat.length+'</small></a>'+subl.map(function(c){var k=inCat.filter(function(p){return p.sub===c.id;}).length; return k?'<a href="'+link({alt:c.id})+'" class="'+(alt===c.id?"on":"")+'">'+esc(c.name)+' <small>'+k+'</small></a>':"";}).join("")+'</div>':"";
+  var title=s?'“'+esc(s)+'” için sonuçlar':(cat?esc(B.catName[cat])+(alt&&subl.length?' · '+esc((subl.filter(function(c){return c.id===alt;})[0]||{name:''}).name):''):(tema?esc(B.themeName[tema]):"Tüm Ürünler"));
+  var html='<div class="wrap"><div class="shop-head"><div class="crumbs"><a href="#/">Ana Sayfa</a><span class="sep">/</span><span>Mağaza</span></div><h1>'+title+'</h1><p>Seçin, sepete atın — Mersin içinde 40 dk–2 saat içinde kapınızda.</p></div>'+chips+subchips
   +'<div class="shop"><aside class="filters"><div class="fgroup"><h4>Kategoriler</h4>'+fcats+'</div><div class="fgroup"><h4>Parti temaları</h4>'+fthemes+'</div></aside><div>'
   +'<div class="toolbar"><span class="count">'+total+' ürün</span><select class="select" id="sort" aria-label="Sırala"><option value="">Önerilen sıralama</option><option value="artan"'+(sort==="artan"?" selected":"")+'>Fiyat: düşükten yükseğe</option><option value="azalan"'+(sort==="azalan"?" selected":"")+'>Fiyat: yüksekten düşüğe</option><option value="az"'+(sort==="az"?" selected":"")+'>Ada göre (A-Z)</option></select></div>'
   +(total?'<div class="grid">'+shown.map(ui.card).join("")+'</div>'+(total>n?'<div class="center" style="margin-top:44px"><a class="btn btn-line btn-lg" href="'+link({n:n+PAGE})+'">Daha fazla göster ('+(total-n)+')</a></div>':""):'<div class="empty"><h3>Sonuç bulunamadı</h3><p>Başka bir kelime deneyin veya kategorilere göz atın.</p><a class="btn btn-pink mt-s" href="#/magaza">Tüm ürünler</a></div>')
