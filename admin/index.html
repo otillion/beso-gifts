@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Beso Gifts · إدارة المخزون</title>
+<title>Parti Yolda · إدارة المخزون</title>
 <link rel="icon" href="../img/favicon.png">
 <style>
 @font-face{font-family:"DMSans";src:url("../fonts/dm-sans-latin-wght-normal.woff2") format("woff2");font-weight:100 1000;font-display:swap}
@@ -22,7 +22,7 @@ img{display:block;max-width:100%}
 .btn[disabled]{opacity:.4;pointer-events:none}
 header.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:14px;padding:12px 22px;flex-wrap:wrap}
-.bar img{width:52px;height:52px;border-radius:14px}
+.bar img{width:auto;height:52px;border-radius:14px}
 .bar h1{font-size:1.2rem;margin:0}
 .bar .sp{flex:1}
 .tabs{display:flex;gap:6px;padding:0 22px 12px;overflow-x:auto}
@@ -144,14 +144,14 @@ textarea:focus,.form select:focus{outline:0;border-color:var(--pink)}
 .ipt button.on{border-color:var(--pink)}.ipt img{width:100%;height:100%;object-fit:contain}
 .offr{opacity:.5}
 .form>*{min-width:0}
-@media(max-width:700px){.bar{padding:8px 12px;gap:8px}.bar img{width:40px;height:40px;border-radius:10px}.bar h1{display:none}.bar .sel{height:40px;padding:0 10px}.bar .btn.sm{min-height:40px;padding:0 12px;font-size:.88rem}.tabs{padding:0 12px 10px}.tabs button{padding:10px 16px;font-size:.95rem}main{padding:14px}.prow{padding:12px}}
+@media(max-width:700px){.bar{padding:8px 12px;gap:8px}.bar img{width:auto;height:40px;border-radius:10px}.bar h1{display:none}.bar .sel{height:40px;padding:0 10px}.bar .btn.sm{min-height:40px;padding:0 12px;font-size:.88rem}.tabs{padding:0 12px 10px}.tabs button{padding:10px 16px;font-size:.95rem}main{padding:14px}.prow{padding:12px}}
 @media(max-width:900px){.hgrid{grid-template-columns:1fr}.vrow{grid-template-columns:40px 1fr;}.vrow .n[data-k=price]{grid-column:2}.vrow .stp{grid-column:2}.ipr{grid-template-columns:1fr}}
 @media(max-width:900px){.pos{grid-template-columns:1fr}.basket{position:static}.hidecol{display:none}.n{width:90px}}
 </style>
 </head>
 <body>
 <div id="login" class="login hide card">
-  <img src="../img/logo.webp" width="90" height="90" style="margin:0 auto;border-radius:22px" alt="">
+  <img src="../img/logo.webp" height="90" style="margin:0 auto;border-radius:22px;width:auto" alt="">
   <h2 id="loginT"></h2><p id="loginP" style="color:var(--muted)"></p>
   <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
   <button class="btn pink" id="pinGo" style="width:100%"></button>
@@ -191,7 +191,7 @@ var T={
   x_opts:"خيار",x_all:"للكل",x_byval:"سعر حسب",x_confirm:"تأكيد الأسعار",x_range:"السعر",x_total:"الكمية الكلية",
   dup:"نسخ",copyOf:" (نسخة)",step1:"١. المعلومات الأساسية",step2:"٢. الصور",step3:"٣. الخيارات",step4:"٤. الأسعار والكميات",imgPer:"صورة كل خيار (اضغط الصورة المناسبة)",imgHint:"ارفع الصور أولاً بالخطوة ٢، ثم اختر صورة لكل لون/خيار.",
   r_add:"إضافة رأي زبون",r_name:"اسم الزبون (مثال: Ayşe K.)",r_stars:"التقييم",r_text:"الرأي (كما كتبه الزبون)",r_prod:"المنتج (اختياري)",r_none:"لا توجد آراء بعد. أضف آراء حقيقية من زبائنك (واتساب، إنستغرام، Google) لتظهر على الموقع.",r_note:"اكتب فقط آراء حقيقية من زبائن فعليين. الآراء المزيفة ممنوعة قانونياً وتضر بالثقة.",r_gen:"بدون منتج (رأي عام)",
-  title:"إدارة Beso Gifts",tabStock:"المخزون والأسعار",tabPos:"بيع من المحل",tabOrders:"الطلبات والمبيعات",tabSet:"الإعدادات",
+  title:"إدارة Parti Yolda",tabStock:"المخزون والأسعار",tabPos:"بيع من المحل",tabOrders:"الطلبات والمبيعات",tabSet:"الإعدادات",
   tabProd:"المنتجات (إضافة/تعديل)",tabAcc:"المحاسبة",
   newProd:"+ منتج جديد",edit:"تعديل",del:"حذف",delQ:"حذف هذا المنتج نهائياً من الموقع؟",back:"رجوع",saveProd:"حفظ المنتج",
   f_name:"اسم المنتج",f_cat:"القسم",f_desc:"الوصف",f_imgs:"الصور (الأولى هي الرئيسية)",f_opts:"الخيارات",f_vars:"الأسعار والكميات لكل خيار",
@@ -227,7 +227,7 @@ var T={
   x_opts:"seçenek",x_all:"Hepsine",x_byval:"Fiyat:",x_confirm:"Fiyatları onayla",x_range:"Fiyat",x_total:"Toplam stok",
   dup:"Kopyala",copyOf:" (kopya)",step1:"1. Temel bilgiler",step2:"2. Görseller",step3:"3. Seçenekler",step4:"4. Fiyat ve stok",imgPer:"Her seçeneğin görseli (uygun görsele dokunun)",imgHint:"Önce 2. adımda görselleri yükleyin, sonra her renk/seçenek için görsel seçin.",
   r_add:"Müşteri yorumu ekle",r_name:"Müşteri adı (örn: Ayşe K.)",r_stars:"Puan",r_text:"Yorum (müşterinin yazdığı gibi)",r_prod:"Ürün (isteğe bağlı)",r_none:"Henüz yorum yok. Müşterilerinizden gelen gerçek yorumları (WhatsApp, Instagram, Google) ekleyin, sitede görünsün.",r_note:"Yalnızca gerçek müşterilerin gerçek yorumlarını ekleyin. Sahte yorum yasaktır ve güveni zedeler.",r_gen:"Ürünsüz (genel yorum)",
-  title:"Beso Gifts Yönetim",tabStock:"Stok & Fiyat",tabPos:"Mağaza Satışı",tabOrders:"Sipariş & Satışlar",tabSet:"Ayarlar",
+  title:"Parti Yolda Yönetim",tabStock:"Stok & Fiyat",tabPos:"Mağaza Satışı",tabOrders:"Sipariş & Satışlar",tabSet:"Ayarlar",
   tabProd:"Ürünler (ekle/düzenle)",tabAcc:"Muhasebe",
   newProd:"+ Yeni ürün",edit:"Düzenle",del:"Sil",delQ:"Bu ürün siteden kalıcı olarak silinsin mi?",back:"Geri",saveProd:"Ürünü kaydet",
   f_name:"Ürün adı",f_cat:"Kategori",f_desc:"Açıklama",f_imgs:"Görseller (ilki ana görsel)",f_opts:"Seçenekler",f_vars:"Seçenek başına fiyat ve adet",
@@ -501,7 +501,7 @@ function drawSet(v){
   function inp(id,label,val,type){return '<div><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+(type||"text")+'" value="'+esc(val==null?"":val)+'"></div>';}
   v.innerHTML='<div class="form"><div class="card"><h3 style="margin-top:0">'+t("s_gen")+'</h3><div class="form">'
    +'<label style="display:flex;gap:12px;align-items:center"><button class="sw'+((c.demo==null?true:c.demo)?" on":"")+'" id="demo" type="button"></button> '+t("s_demo")+'</label>'
-   +inp("free",t("s_free"),c.freeOver!=null?c.freeOver:1500,"number")
+   +inp("free",t("s_free"),c.freeOver!=null?c.freeOver:1500,"number")+inp("d_min","Adet indirimi: en düşük birim fiyat (₺)",(c.discount&&c.discount.minPrice!=null)?c.discount.minPrice:100,"number")+inp("d_p2","2 adette indirim (%)",(c.discount&&c.discount.p2!=null)?c.discount.p2:5,"number")+inp("d_p3","3 ve üzeri adette indirim (%)",(c.discount&&c.discount.p3!=null)?c.discount.p3:10,"number")
    +'<b>'+t("s_zones")+'</b>'+Object.keys(ZN).map(function(k){return inp("z_"+k,ZN[k],z[k]!=null?z[k]:({yenisehir:50,mezitli:60,toroslar:60,akdeniz:70})[k],"number");}).join("")+'</div></div>'
    +'<div class="card"><h3 style="margin-top:0">'+t("s_clar")+'</h3><div class="note" style="margin-bottom:12px">'+t("s_clarHelp")+'</div><div class="form">'+inp("clar",t("s_clarId"),c.clarity||"")+'<a class="btn line sm" href="https://clarity.microsoft.com/projects" target="_blank" rel="noopener">'+t("s_clarOpen")+' ↗</a></div></div>'
    +'<div class="card"><h3 style="margin-top:0">'+t("s_co")+'</h3><div class="form">'
@@ -519,7 +519,7 @@ function drawSet(v){
   $("#ncb").onclick=function(){var nm=$("#ncn").value.trim();if(!nm)return;var id=slugify(nm),l=clone(cats());while(l.some(function(c){return c.id===id;}))id+="-2";l.push({id:id,name:nm});saveCats(l);drawSet(v);};
   $("#saveSet").onclick=function(){
     var n=function(id){return $("#"+id).value.trim();};
-    INV.cfg={demo:$("#demo").classList.contains("on"),freeOver:Number(n("free")),zones:{},clarity:n("clar").replace(/[^a-zA-Z0-9]/g,""),
+    INV.cfg={demo:$("#demo").classList.contains("on"),freeOver:Number(n("free")),discount:{minPrice:Number(n("d_min")),p2:Number(n("d_p2")),p3:Number(n("d_p3"))},zones:{},clarity:n("clar").replace(/[^a-zA-Z0-9]/g,""),
       company:{unvan:n("c_unvan"),vergiDairesi:n("c_vd"),vergiNo:n("c_vn"),adres:n("c_adres"),tel:n("c_tel"),telRaw:n("c_wa").replace(/\D/g,""),email:n("c_mail"),saat:n("c_saat")}};
     Object.keys(ZN).forEach(function(k){INV.cfg.zones[k]=Number(n("z_"+k));});persist();toast(t("saved"));};
   $("#ghSave").onclick=function(){set("beso_admin_gh",{repo:$("#gh_repo").value.trim(),branch:$("#gh_branch").value.trim()||"main",token:$("#gh_token").value.trim()});toast(t("saved"));};
