@@ -501,7 +501,7 @@ function drawSet(v){
   function inp(id,label,val,type){return '<div><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+(type||"text")+'" value="'+esc(val==null?"":val)+'"></div>';}
   v.innerHTML='<div class="form"><div class="card"><h3 style="margin-top:0">'+t("s_gen")+'</h3><div class="form">'
    +'<label style="display:flex;gap:12px;align-items:center"><button class="sw'+((c.demo==null?true:c.demo)?" on":"")+'" id="demo" type="button"></button> '+t("s_demo")+'</label>'
-   +inp("free",t("s_free"),c.freeOver!=null?c.freeOver:750,"number")
+   +inp("free",t("s_free"),c.freeOver!=null?c.freeOver:1500,"number")
    +'<b>'+t("s_zones")+'</b>'+Object.keys(ZN).map(function(k){return inp("z_"+k,ZN[k],z[k]!=null?z[k]:({yenisehir:50,mezitli:60,toroslar:60,akdeniz:70})[k],"number");}).join("")+'</div></div>'
    +'<div class="card"><h3 style="margin-top:0">'+t("s_clar")+'</h3><div class="note" style="margin-bottom:12px">'+t("s_clarHelp")+'</div><div class="form">'+inp("clar",t("s_clarId"),c.clarity||"")+'<a class="btn line sm" href="https://clarity.microsoft.com/projects" target="_blank" rel="noopener">'+t("s_clarOpen")+' ↗</a></div></div>'
    +'<div class="card"><h3 style="margin-top:0">'+t("s_co")+'</h3><div class="form">'
