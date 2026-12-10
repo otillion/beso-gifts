@@ -5,11 +5,11 @@ window.CFG = {
   demo: true, // true: fiyatlar/stoklar örnektir, ödeme simülasyondur
   currency: "₺",
   company: {
-    unvan: "[Ticari ünvan]",
-    vergiDairesi: "[Vergi dairesi]",
-    vergiNo: "[Vergi no / TC]",
-    mersis: "[Mersis no]",
-    adres: "[Açık adres], Mersin",
+    unvan: "M. Basem Jalab (Parti Yolda)",
+    vergiDairesi: "İstiklal V.D.",
+    vergiNo: "4840791921",
+    mersis: "Şahıs işletmesi (Mersis kaydı yok)",
+    adres: "Merkez Mah. 52136 Sk. No: 6/AB, Mezitli / Mersin",
     tel: "[0 5XX XXX XX XX]",
     telRaw: "",            // örn: "905001234567"  (WhatsApp ve arama için)
     email: "[info@alanadi.com]",

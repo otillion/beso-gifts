@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 var C=window.CFG, co=C.company, B=window.B;
-function ph(s){ return '<span class="ph">'+s+'</span>'; }
+function ph(s){ return /^\[/.test(s)?'<span class="ph">'+s+'</span>':s; }
 var firm=ph(co.unvan), brand=C.brand;
 var zones=C.delivery.zones.map(function(z){return z.name;}).join(", ");
 var UPD="[Yayın tarihi]";
