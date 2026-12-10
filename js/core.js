@@ -186,18 +186,27 @@ function closeAll(){ $$(".drawer.open,.scrim.open,.modal.open").forEach(function
 window.addEventListener("hashchange", render);
 
 
-/* ---------- live shared stock from Firestore (shop system <-> site); public read of /stock only ---------- */
+/* ---------- live data from Firestore (shared with the shop systems): stock qty, site prices, product info; public read only ---------- */
 (function(){
-  var f=C.fb; if(!f||!f.projectId) return; var map={};
-  function pull(tok){
-    var u="https://firestore.googleapis.com/v1/projects/"+f.projectId+"/databases/(default)/documents/stock?pageSize=300"+(tok?"&pageToken="+tok:"");
-    return fetch(u,{cache:"no-store"}).then(function(r){return r.ok?r.json():{};}).then(function(d){
-      (d.documents||[]).forEach(function(x){ var id=x.name.split("/").pop(), q=x.fields&&x.fields.q; if(q){ map[id]=Number(q.integerValue!=null?q.integerValue:q.doubleValue); } });
-      return d.nextPageToken?pull(d.nextPageToken):null; });
+  var f=C.fb; if(!f||!f.projectId) return; var map={}, info={};
+  var base="https://firestore.googleapis.com/v1/projects/"+f.projectId+"/databases/(default)/documents/";
+  function num(x){ return x==null?null:Number(x.integerValue!=null?x.integerValue:x.doubleValue); }
+  function pull(col,tok,fn){
+    return fetch(base+col+"?pageSize=300"+(tok?"&pageToken="+tok:""),{cache:"no-store"}).then(function(r){return r.ok?r.json():{};}).then(function(d){
+      (d.documents||[]).forEach(function(x){ fn(x.name.split("/").pop(), x.fields||{}); });
+      return d.nextPageToken?pull(col,d.nextPageToken,fn):null; });
   }
-  function apply(){ var n=0; CAT.products.forEach(function(p){ p.variants.forEach(function(v){ if(map[v.id]!=null){ v.stock=Math.max(0,map[v.id]); n++; } }); });
-    cart=cart.filter(function(l){ var p=byId[l.pid]; if(!p) return false; var v=variantOf(p,l.vid); if(v.stock<=0) return false; if(l.qty>v.stock) l.qty=v.stock; return true; }); return n; }
-  function run(){ pull().then(function(){ if(apply()){ saveCart(); render(); } }).catch(function(){}); }
+  function apply(){ var n=0;
+    CAT.products.forEach(function(p){
+      var o=info[p.id]; if(o){ if(o.name&&o.name.stringValue) p.name=o.name.stringValue; if(o.desc&&o.desc.stringValue!=null) p.desc=o.desc.stringValue; if(o.online&&o.online.booleanValue!=null) p.online=o.online.booleanValue; n++; }
+      p.variants.forEach(function(v){ var m=map[v.id]; if(m){ if(m.q!=null) v.stock=Math.max(0,m.q); if(m.p!=null&&m.p>0) v.price=m.p; n++; } });
+      p.price=Math.min.apply(null,p.variants.map(function(v){return v.price;}));
+    });
+    cart=cart.filter(function(l){ var p=byId[l.pid]; if(!p||!p.online) return false; var v=variantOf(p,l.vid); if(v.stock<=0) return false; if(l.qty>v.stock) l.qty=v.stock; return true; }); return n; }
+  function run(){
+    Promise.all([pull("stock",null,function(id,fl){ map[id]={q:num(fl.q),p:num(fl.p)}; }), pull("pinfo",null,function(id,fl){ info[id]=fl; })])
+      .then(function(){ if(apply()){ saveCart(); render(); } }).catch(function(){});
+  }
   setTimeout(run,0); setInterval(run,60000);
 })();
 
