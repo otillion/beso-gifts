@@ -1,4 +1,4 @@
-/* Beso Gifts — storefront styles. White base, pink accent (#E40981). Large, clear sizes. */
+/* Parti Yolda — storefront styles. White base, pink (#EB0A85), purple, yellow. Large, clear sizes. */
 @font-face{font-family:"Bricolage";src:url("../fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Bricolage";src:url("../fonts/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"DMSans";src:url("../fonts/dm-sans-latin-wght-normal.woff2") format("woff2");font-weight:100 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -7,7 +7,7 @@
 :root{
   --pink:#E40981; --pink-d:#C10770; --pink-l:#FFE3F2; --pink-xl:#FFF4FA;
   --ink:#17121A; --ink-2:#3A3340; --muted:#6B6370; --line:#ECE6EA; --soft:#FAF6F9;
-  --berry:#3A0A27; --berry-2:#521334; --butter:#FFE08A; --sky:#CFEBFF; --mint:#D7F3E3; --ok:#12805C; --warn:#B45309;
+  --berry:#36095F; --berry-2:#4C1080; --purple:#7A0BC0; --yellow:#FFD60A; --butter:#FFE08A; --sky:#CFEBFF; --mint:#D7F3E3; --ok:#12805C; --warn:#B45309;
   --r-s:12px; --r-m:20px; --r-l:32px;
   --shadow-s:0 2px 10px rgba(23,18,26,.06); --shadow-m:0 14px 40px rgba(23,18,26,.10); --shadow-p:0 12px 28px rgba(228,9,129,.28);
   --head:"Bricolage","DMSans",system-ui,sans-serif; --body:"DMSans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -48,7 +48,7 @@ ul{margin:0;padding:0;list-style:none}
 .link:hover{color:var(--pink)}
 
 /* ---------- announcement + header ---------- */
-.announce{background:var(--ink);color:#fff;font-size:.95rem;font-weight:600}
+.announce{background:var(--purple);color:#fff;font-size:.95rem;font-weight:600}
 .announce .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:44px;flex-wrap:wrap}
 .announce .live{display:inline-flex;align-items:center;gap:10px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 0 rgba(228,9,129,.6);animation:pulse 1.8s infinite}
@@ -752,3 +752,14 @@ main{min-height:60vh}
 .set-items li{display:flex;gap:12px;align-items:center}.set-items img{width:48px;height:48px;object-fit:contain;background:var(--pink-xl);border-radius:10px}
 .set-items span{flex:1;display:flex;flex-direction:column;font-size:1rem}.set-items small{color:var(--ink-2)}.set-items em{font-style:normal;font-weight:800}
 
+
+/* v6: Parti Yolda logo (wider than tall) */
+.logo img{width:auto;height:96px;max-width:none;object-fit:contain;border-radius:24px;padding:6px 10px}
+.hdr.scrolled .logo img{width:auto;height:72px;padding:4px 8px}
+.ft-top .about img{width:auto;height:96px;border-radius:20px;background:#fff;padding:6px 10px}
+.mnav-top img{width:auto;height:58px;background:#fff;padding:4px 8px}
+@media (max-width:900px){.logo img,.hdr.scrolled .logo img{width:auto;height:70px}}
+@media (max-width:560px){.logo img,.hdr.scrolled .logo img{width:auto;height:62px;padding:4px 8px}}
+.logo img{height:112px;padding:3px 6px}.hdr.scrolled .logo img{height:80px;padding:3px 6px}
+@media (max-width:900px){.logo img,.hdr.scrolled .logo img{height:80px}}
+@media (max-width:560px){.logo img,.hdr.scrolled .logo img{height:72px;padding:3px 5px}}
