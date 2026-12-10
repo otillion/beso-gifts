@@ -65,8 +65,7 @@ function card(p, i){
    +'<a class="ph'+(im&&im.bg?" has-bg":"")+'"'+bg+' href="#/urun/'+p.slug+'" aria-label="'+esc(p.name)+'">'+tag
    +'<img src="'+im.src+'" alt="'+esc(p.name)+'" loading="lazy" width="400" height="400">'
    +(im2?'<img class="alt" src="'+im2.src+'" alt="" loading="lazy" width="400" height="400">':'')+'</a>'
-   +(st>0?'<button class="qa" data-qa="'+p.id+'" aria-label="Sepete ekle: '+esc(p.name)+'">'+icon("plus")+'</button>':'')
-   +'<div class="info"><a class="nm" href="#/urun/'+p.slug+'">'+esc(p.name)+'</a>'+sw+'<div class="row"><span class="price">'+price+'</span></div></div></article>';
+   +'<div class="info"><a class="nm" href="#/urun/'+p.slug+'">'+esc(p.name)+'</a>'+sw+'<div class="row"><span class="price">'+price+'</span></div>'+(st>0?'<button class="qa-btn" data-qa="'+p.id+'" aria-label="Sepete ekle: '+esc(p.name)+'">'+icon("bag")+' Sepete ekle</button>':'<span class="qa-out">Tükendi</span>')+'</div></article>';
 }
 
 /* ---------- customer reviews (entered by the shop from real customers, managed in admin) ---------- */

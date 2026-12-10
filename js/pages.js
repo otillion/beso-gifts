@@ -18,7 +18,7 @@ function secHead(eyebrow,title,sub,link){
 /* ================= HOME ================= */
 B.route(/^\/$/, function(){
   var pf=firstIn("folyo-balon"), pt=firstIn("tabak-bardak"), pk=firstIn("konfeti")||firstIn("susler");
-  var cats=B.CAT.categories.map(function(c,i){ var p=online().filter(function(x){return x.cat===c.id&&!x.images[0].bg;})[0]||firstIn(c.id); var n=B.visible().filter(function(x){return x.cat===c.id;}).length; if(!p||!n) return ""; return '<a class="cat rv" style="--d:'+i*.05+'s" href="#/magaza?cat='+c.id+'"><span class="circ" style="background:'+TINTC[i%6]+'"><img src="img/cat-'+c.id+'.webp?v=2" alt="" loading="lazy"></span><span>'+esc(c.name)+'<small>'+n+' ürün</small></span></a>'; }).join("");
+  var cats=B.CAT.categories.map(function(c,i){ var p=online().filter(function(x){return x.cat===c.id&&!x.images[0].bg;})[0]||firstIn(c.id); var n=B.visible().filter(function(x){return x.cat===c.id;}).length; if(!p||!n) return ""; return '<a class="cat rv" style="--d:'+i*.05+'s" href="#/magaza?cat='+c.id+'"><span class="circ" style="background:'+TINTC[i%6]+'"><img src="img/cat-'+c.id+'.webp?v=3" alt="" loading="lazy"></span><span>'+esc(c.name)+'<small>'+n+' ürün</small></span></a>'; }).join("");
   var pop=online().slice().sort(function(a,b){ return (a.id<b.id?-1:1); });
   var picks=["p001","p145","p146","p047","p038","p103","p111","p106"].map(function(id){return online().filter(function(p){return p.id===id;})[0];}).filter(Boolean);
   picks=picks.slice(0,8);
