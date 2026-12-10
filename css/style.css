@@ -896,3 +896,11 @@ main{min-height:60vh}
 .card .qa-btn .ico{width:22px;height:22px}
 .card .qa-btn:hover{background:var(--pink-d)}.card .qa-btn:active{transform:scale(.97)}
 .card .qa-out{margin-top:12px;min-height:50px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--soft);color:var(--ink-2);font-weight:700}
+
+/* v13 payment badges */
+.paybadge{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.paybadge img{display:block;height:36px;width:auto;max-width:100%}
+.ft .paybadge{background:#fff;border-radius:12px;padding:8px 14px}
+.paybadge.co{margin-top:18px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.paybadge.co img:first-child{height:44px}
+@media(max-width:700px){.ft .paybadge img{height:30px}.paybadge.co img{height:30px!important}}
