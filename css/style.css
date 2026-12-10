@@ -867,3 +867,15 @@ main{min-height:60vh}
 }
 @media (prefers-reduced-motion:reduce){.fl,.scene .road,.scene .ride,.scene .wheel,.scene .balls,.scene .beam,.scene .spd path,.eta-badge{animation:none}}
 @media (min-width:901px){.hero h1{font-size:clamp(2.8rem,5vw,4.6rem)}}
+/* v10: instant image swap on hover (no cross-blend) */
+.card .ph img{transition:transform .5s var(--ease)}
+.card .ph img.alt{opacity:0;visibility:hidden}
+.card:hover .ph img.alt{opacity:1;visibility:visible}
+.card:hover .ph:has(img.alt) img:not(.alt){opacity:0;visibility:hidden}
+/* v10: sub-category chips */
+.subchips{display:flex;gap:10px;overflow-x:auto;padding:2px var(--pad) 14px;margin:0 calc(var(--pad)*-1) 6px;scrollbar-width:none}
+.subchips::-webkit-scrollbar{display:none}
+.subchips a{flex:none;padding:11px 18px;border-radius:999px;background:var(--pink-xl);border:2px solid var(--pink-l);font-weight:700;white-space:nowrap;font-size:1rem}
+.subchips a small{opacity:.6;font-weight:700}
+.subchips a.on{background:var(--pink);border-color:var(--pink);color:#fff}
+@media(min-width:901px){.subchips{margin-inline:0;padding-inline:0;flex-wrap:wrap;overflow:visible}}
