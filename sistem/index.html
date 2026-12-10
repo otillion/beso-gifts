@@ -20,7 +20,7 @@ main{padding:14px;max-width:1300px;margin:auto}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:0 0 auto}.row>.g{flex:1 1 200px}
 .pos{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}@media(max-width:900px){.pos{grid-template-columns:1fr}}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pos>div{min-width:0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .it{background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px;text-align:center;cursor:pointer;position:relative}
 .it:active{transform:scale(.97)}.it img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--soft)}
 .it .n{font-size:.85rem;font-weight:700;margin:6px 0 2px;line-height:1.25;min-height:2.1em}.it .p{color:var(--pink);font-weight:800}
@@ -135,7 +135,7 @@ function render(){
   if(!ST.role){a.innerHTML='<div class="lock card"><h2 style="color:var(--pink)">Parti Yolda</h2><p>أدخل الرمز السري</p><input id="pin" type="password" inputmode="numeric" maxlength="8" autofocus><br><br><button id="pk" style="width:100%">دخول</button>'+(!FB?'<p class="note">وضع تجريبي على هذا الجهاز · الرمز الافتراضي: '+(IS_OWN?"2222":"1111")+'</p>':"")+'</div>';
     var ok=function(){var p=$("#pin").value;if(p===String(IS_OWN?S.meta.pinOwner:S.meta.pinShop))ST.role=MODE;else{alert("رمز خاطئ");return}LS.s(P+"role",ST.role);render()};
     $("#pk").onclick=ok;$("#pin").onkeydown=function(e){if(e.key==="Enter")ok()};return}
-  var tabs=[];if(IS_OWN)tabs.push(["prod","🏷️ المنتجات"]);tabs.push(["kasa",IS_OWN?"🌐 طلب من الموقع":"🛒 البيع"],["stok","📦 المخزون"],["rapor","📊 التقرير"],["fat","🧾 الفواتير"]);
+  var tabs=[];if(IS_OWN)tabs.push(["prod","🏷️ المنتجات"]);if(!IS_OWN)tabs.push(["kasa","🛒 البيع"]);tabs.push(["stok","📦 المخزون"],["rapor","📊 التقرير"],["fat","🧾 الفواتير"]);
   if(IS_OWN)tabs.push(["gider","💸 المصاريف والمال"]);tabs.push(["ayar","⚙️ الإعدادات"]);
   var h='<header><b>Parti Yolda</b><span class="pill">'+(IS_OWN?"نظام الموقع · المالك":"نظام المحل")+'</span>'+(S.cloud?'<span class="pill" style="background:#DCFCE7;color:var(--ok)">● متصل بالموقع</span>':'<span class="mode">وضع تجريبي (غير مربوط)</span>')+'<span class="sp"></span><button class="ln sm" id="out">خروج</button></header>';
   h+='<div class="tabs">'+tabs.map(function(t){return '<button data-t="'+t[0]+'" class="'+(ST.tab===t[0]?"on":"")+'">'+t[1]+'</button>'}).join("")+'</div><main id="mn"></main>';
@@ -180,6 +180,9 @@ function editProd(pid,host){
 }
 
 /* ===== sale screen ===== */
+function recentPanel(){var l=S.sales.filter(function(x){return!x.void}).sort(function(a,b){return b.t-a.t}).slice(0,6);
+ return '<div class="card"><div class="row"><b class="g">🧾 آخر الفواتير</b><button class="ln sm" data-t2="fat">كل الفواتير</button></div>'+(l.length?l.map(function(x){return '<div class="line" style="grid-template-columns:1fr auto auto"><div><b>'+money(x.total)+'</b><div class="note">'+new Date(x.t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})+' · '+x.lines.reduce(function(a,y){return a+y.qty},0)+' قطعة</div></div><button class="ln sm" data-rp="'+x.id+'">طباعة</button><span class="pill">✔ مدفوع</span></div>'}).join(""):'<p class="note">لا فواتير بعد</p>')+'</div>'}
+
 function cartTotal(){var t=ST.cart.reduce(function(a,l){return a+l.price*l.qty},0);return Math.max(0,t-(Number(ST.disc)||0))}
 function vKasa(m){
   var cats=[["","الكل"]].concat(CAT.categories.map(function(c){return[c.id,c.name]}));
@@ -187,11 +190,11 @@ function vKasa(m){
   m.innerHTML='<div class="pos"><div><div class="card"><input id="sq" placeholder="🔍 ابحث باسم المنتج أو الكود..." value="'+esc(ST.q)+'"><div class="chips">'+cats.map(function(c){return '<button data-c="'+c[0]+'" class="'+(ST.cat===c[0]?"on":"")+'">'+esc(c[1])+'</button>'}).join("")+'</div>'+
    '<div class="grid">'+list.map(function(i){var s=qty(i.vid);return '<div class="it '+(s<=0?"out":s<=3?"low":"")+'" data-v="'+i.vid+'"><span class="s">'+s+'</span><img loading="lazy" src="'+i.img+'" alt=""><div class="n">'+esc(i.name)+'</div><div class="p">'+money(ST.ch==="site"?i.site:shopPrice(i.vid))+'</div></div>'}).join("")+'</div>'+(list.length>=72?'<p class="note">يعرض أول 72 نتيجة — استخدم البحث</p>':"")+'</div></div>'+
    '<div><div class="card" style="position:sticky;top:130px">'+(IS_OWN?'<p class="note">طلب وصل من الموقع وتم دفعه: اختر المنتجات واضغط «تم الدفع» — يُخصم من المخزون المشترك بسعر الموقع.</p>':"")+
-   '<div id="cl">'+(ST.cart.length?ST.cart.map(function(l,ix){return '<div class="line"><div><b style="font-size:.95rem">'+esc(BY[l.vid].name)+'</b><div class="note">متوفر: '+qty(l.vid)+'</div></div><div class="q"><button class="ln" data-m="'+ix+'">−</button><b>'+l.qty+'</b><button class="ln" data-p="'+ix+'">+</button></div><input class="pr" type="number" inputmode="decimal" data-pr="'+ix+'" value="'+l.price+'"></div>'}).join(""):'<p class="note" style="text-align:center;padding:20px">اضغط على المنتج لإضافته</p>')+'</div>'+
+   '<div id="cl">'+(ST.cart.length?ST.cart.map(function(l,ix){return '<div class="line"><div><b style="font-size:.95rem">'+esc(BY[l.vid].name)+'</b><div class="note">متوفر: '+qty(l.vid)+' · '+l.qty+' × '+l.price+' = <b>'+money(l.qty*l.price)+'</b></div></div><div class="q"><button class="ln" data-m="'+ix+'">−</button><b>'+l.qty+'</b><button class="ln" data-p="'+ix+'">+</button></div><input class="pr" type="number" inputmode="decimal" data-pr="'+ix+'" value="'+l.price+'"></div>'}).join(""):'<p class="note" style="text-align:center;padding:20px">اضغط على المنتج لإضافته</p>')+'</div>'+
    '<div class="row" style="margin:10px 0"><span class="g">خصم (₺)</span><input id="dc" type="number" inputmode="decimal" style="width:110px" value="'+(ST.disc||"")+'"></div>'+
    '<div class="row" style="margin-bottom:10px">'+[["cash","💵 نقداً"],["card","💳 بطاقة"],["iyz","iyzico"]].map(function(p){return '<button class="sm '+(ST.pay===p[0]?"":"ln")+'" data-pay="'+p[0]+'">'+p[1]+'</button>'}).join("")+'</div>'+
    '<input id="nt" placeholder="ملاحظة (اسم الزبون / رقم الطلب)" value="'+esc(ST.note)+'"><div class="row" style="margin-top:12px"><span class="g">المجموع</span><span class="tot">'+money(cartTotal())+'</span></div>'+
-   '<div class="row" style="margin-top:10px"><button class="ok g" id="done" '+(ST.cart.length?"":"disabled")+'>✔ '+(ST.ch==="site"?"تم الدفع (طلب الموقع)":"إتمام البيع")+'</button><button class="ln" id="clr">إفراغ</button></div></div></div></div>';
+   '<div class="row" style="margin-top:10px"><button class="ok g" id="done" '+(ST.cart.length?"":"disabled")+'>✔ تم الدفع</button><button class="ln" id="clr">إفراغ</button></div></div>'+recentPanel()+'</div></div>';
   var sq=$("#sq");sq.oninput=function(){ST.q=sq.value;var p=sq.selectionStart;vKasa(m);var n=$("#sq");n.focus();n.setSelectionRange(p,p)};
   m.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){ST.cat=b.dataset.c;render()}});
   m.querySelectorAll(".it").forEach(function(e){e.onclick=function(){var v=e.dataset.v;if(qty(v)<=0&&!confirm("المخزون صفر، أضيفه رغم ذلك؟"))return;var ex=ST.cart.filter(function(l){return l.vid===v})[0];if(ex)ex.qty++;else ST.cart.push({vid:v,qty:1,price:ST.ch==="site"?BY[v].site:shopPrice(v)});render()}});
@@ -200,6 +203,7 @@ function vKasa(m){
   m.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){ST.cart[b.dataset.p].qty++;render()}});
   m.querySelectorAll("[data-pr]").forEach(function(i){i.onchange=function(){ST.cart[i.dataset.pr].price=Number(i.value)||0;render()}});
   $("#dc").onchange=function(){ST.disc=Number(this.value)||0;render()};$("#nt").onchange=function(){ST.note=this.value};
+  m.querySelectorAll("[data-rp]").forEach(function(b){b.onclick=function(){printSale(S.sales.filter(function(x){return x.id===b.dataset.rp})[0])}});var t2=m.querySelector("[data-t2]");if(t2)t2.onclick=function(){ST.tab="fat";render()};
   $("#clr").onclick=function(){ST.cart=[];ST.disc=0;ST.note="";render()};
   $("#done").onclick=function(){
     if(!ST.cart.length)return;ST.note=$("#nt").value;var gross=ST.cart.reduce(function(a,l){return a+l.price*l.qty},0),total=cartTotal();
