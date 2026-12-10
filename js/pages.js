@@ -174,7 +174,7 @@ B.route(/^\/paketler$/, function(){
   }
   var tiers=[]; SETS.forEach(function(s){ if(tiers.indexOf(s.tier)<0) tiers.push(s.tier); }); tiers.sort(function(a,b){return a-b;});
   var html='<div class="wrap"><div class="shop-head"><div class="crumbs"><a href="#/">Ana Sayfa</a><span class="sep">/</span><span>Koleksiyonlar</span></div><h1>Hazır parti koleksiyonları</h1><p>Bütçenizi ve yaşı seçin; uyumlu renklerde hazırlanmış setin hepsini tek dokunuşla sepete ekleyin. Sepette dilediğiniz gibi değiştirebilirsiniz.</p></div>'
-  +'<div class="chips" id="agechips">'+AGES.map(function(a){return '<button type="button" data-age="'+a[0]+'" class="'+(a[0]===""?"on":"")+'">'+a[1]+'</button>';}).join("")+'</div>'
+  +'<div class="agechips" id="agechips">'+AGES.map(function(a){return '<button type="button" data-age="'+a[0]+'" class="'+(a[0]===""?"on":"")+'">'+a[1]+'</button>';}).join("")+'</div>'
   +'<div class="budgets" id="budgets"><span>Bütçe:</span>'+tiers.map(function(t){return '<a href="#" data-b="'+t+'">'+money(t)+'</a>';}).join("")+'</div>'
   +'<div id="sets">'+body()+'</div><div style="height:80px"></div></div>';
   return {html:html,title:"Hazır Parti Koleksiyonları",after:function(){
