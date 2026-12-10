@@ -105,6 +105,18 @@ B.route(/^\/urun\/([\w-]+)$/, function(m){
   +(prv.length?'<section class="sec" id="revs" style="padding-top:20px">'+secHead("Yorumlar","Müşterilerimiz ne diyor")+ui.revHtml(prv)+'</section>':"")
   +(comp.length?'<section class="sec" style="padding-top:20px">'+secHead("Kutlamayı tamamlayın","Yanına iyi gider","Bu ürünle birlikte sık alınanlar.")+'<div class="grid">'+comp.map(ui.card).join("")+'</div></section>':"")
   +(rel.length?'<section class="sec" style="padding-top:20px">'+secHead("Aynı kategoriden","Bunlar da hoşunuza gidebilir")+'<div class="grid">'+rel.map(ui.card).join("")+'</div></section>':"")+'</div>';
+  function qtyCards(v){
+    var max=v.stock>0?v.stock:1, opts=[1,3,5,10].filter(function(q){return q<=max;});
+    if(opts.length<2) return "";
+    return '<div class="qcards" role="group" aria-label="Adet seçin">'+opts.map(function(q){return '<button type="button" data-q="'+q+'" class="'+(st.qty===q?"on":"")+'"><b>'+q+' adet</b><span>'+money(v.price*q)+'</span></button>';}).join("")+'</div>';
+  }
+  function eta(){
+    var cut=(C.delivery.cutoff!=null?C.delivery.cutoff:20), n=new Date(), h=n.getHours()+n.getMinutes()/60, left=cut-h, day=left>0&&h>=0;
+    var d2=new Date(n.getTime()+(day?0:86400000)), names=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+    var when=day?"Bugün":"Yarın ("+names[d2.getDay()]+")";
+    var cd=day?'<p class="etacd">Bugün teslim için <b>'+Math.floor(left)+' sa '+Math.round((left%1)*60)+' dk</b> içinde sipariş verin.</p>':'<p class="etacd">Şu an sipariş verirseniz <b>yarın</b> teslim edilir.</p>';
+    return '<div class="eta">'+cd+'<div class="etl"><div><i>1</i><b>Sipariş</b><span>Bugün</span></div><div><i>2</i><b>Hazırlık</b><span>Özenle paketlenir</span></div><div><i>3</i><b>Teslim</b><span>'+when+'</span></div></div></div>';
+  }
   function draw(){
     var v=B.variantOf(p,st.vid); var imgs=v.images.length?v.images:p.images; if(st.img>=imgs.length) st.img=0;
     var cur=imgs[st.img];
@@ -113,8 +125,12 @@ B.route(/^\/urun\/([\w-]+)$/, function(m){
     +(imgs.length>1?'<div class="thumbs">'+imgs.map(function(im,i){return '<button data-i="'+i+'" class="'+(i===st.img?"on":"")+'" aria-label="Görsel '+(i+1)+'"><img src="'+im.src+'" alt=""></button>';}).join("")+'</div>':"")+'</div>'
     +'<div class="pinfo"><span class="pill">'+esc(B.catName[p.cat])+'</span><h1 style="margin-top:12px">'+esc(p.name)+'</h1>'+(prv.length?'<button type="button" class="rate" onclick="document.getElementById(\'revs\').scrollIntoView({behavior:\'smooth\'})">'+ui.stars(prv.reduce(function(a,r){return a+(r.stars||5);},0)/prv.length)+' <span>'+prv.length+' yorum</span></button>':'')+'<div class="big-price">'+money(v.price)+'<small>KDV dahil</small></div>'+ui.stockLine(v)
     +ui.optsHtml(p,st.vid,st.pk)
+    +qtyCards(v)
     +'<div class="buyrow"><div class="qty"><button data-m="-1" aria-label="Azalt">'+icon("minus")+'</button><b>'+st.qty+'</b><button data-m="1" aria-label="Arttır">'+icon("plus")+'</button></div><button class="btn btn-pink" id="padd" '+(v.stock<=0?"disabled":"")+'>'+icon("bag")+' Sepete ekle</button></div>'
     +'<div class="buyrow" style="margin-top:12px"><button class="btn btn-ink btn-block" id="pbuy" '+(v.stock<=0?"disabled":"")+'>'+icon("bolt")+' Hemen satın al</button></div>'
+    +'<p class="shipnote">'+money(C.delivery.freeOver)+' üzeri ücretsiz teslimat &nbsp;·&nbsp; Güvenli ödeme</p>'
+    +eta()
+    +'<div class="trust"><div><b>Aynı gün</b><span>Mersin içi teslimat</span></div><div><b>Güvenli</b><span>Kart ile ödeme</span></div><div><b>Özenle</b><span>Paketlenir</span></div><div><b>'+money(C.delivery.freeOver)+'+</b><span>Ücretsiz teslimat</span></div></div>'
     +'<div class="dbox">'+icon("truck")+'<div><b>Mersin içi aynı gün teslimat</b><p>'+esc(zones)+' ilçelerine teslimat. '+money(C.delivery.freeOver)+' üzeri ücretsiz.</p></div></div>'
     +'<div class="acc"><details open><summary>Ürün açıklaması '+icon("plus")+'</summary><div class="body"><p>'+esc(p.desc)+'</p><p>Ürün kodu: '+esc(v.sku)+'</p></div></details>'
     +'<details><summary>Teslimat '+icon("plus")+'</summary><div class="body"><p>Siparişiniz hazırlanıp kurye ile adresinize ulaştırılır. Teslimat yalnızca Mersin içindir; süre yoğunluğa ve adrese göre değişebilir. <a class="link" href="#/sayfa/teslimat">Ayrıntılar</a></p></div></details>'
@@ -123,6 +139,7 @@ B.route(/^\/urun\/([\w-]+)$/, function(m){
     $$(".thumbs button").forEach(function(b){ b.onclick=function(){ st.img=Number(b.dataset.i); draw(); }; });
     ui.bindOpts($("#pdp"),p,st,draw);
     $$("[data-m]").forEach(function(b){ b.onclick=function(){ st.qty=Math.max(1,Math.min(v.stock||1,st.qty+Number(b.dataset.m))); draw(); }; });
+    $$("[data-q]").forEach(function(b){ b.onclick=function(){ st.qty=Number(b.dataset.q); draw(); }; });
     var add=$("#padd"); if(add) add.onclick=function(){ var k=ui.cartKey(p,st); if(!k) return; B.addToCart(p.id,k,st.qty); B.flyTo($("#pimg"),cur.src); B.toast("Sepete eklendi"); setTimeout(ui.openDrawer,650); };
     var add2=$("#padd2"); if(add2) add2.onclick=function(){ var k=ui.cartKey(p,st); if(!k) return; B.addToCart(p.id,k,st.qty); B.toast("Sepete eklendi"); setTimeout(ui.openDrawer,450); };
     var buy=$("#pbuy"); if(buy) buy.onclick=function(){ var k=ui.cartKey(p,st); if(!k) return; B.addToCart(p.id,k,st.qty); B.go("/odeme"); };

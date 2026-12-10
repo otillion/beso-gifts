@@ -18,6 +18,7 @@ window.CFG = {
   },
   delivery: {
     minutes: 60,           // hedef süre (dakika)
+    cutoff: 20,            // bugün teslim için son sipariş saati (24 saat)
     freeOver: 750,         // bu tutarın üstü ücretsiz teslimat
     minOrder: 0,
     zones: [               // ilçe bazlı teslimat ücretleri (örnek değerler)
