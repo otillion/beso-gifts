@@ -47,7 +47,7 @@ B.route(/^\/$/, function(){
   +'<span class="eyebrow">Mersin\'in parti malzemeleri mağazası</span>'
   +'<h1><span class="w"><i style="--i:0">Her kutlama,</i></span> <span class="w"><i style="--i:1"><em>balonlarla<svg viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M3 14C60 4 120 4 180 9s90 4 117-3"/></svg></em></i></span> <span class="w"><i style="--i:2">daha güzel.</i></span></h1>'
   +'<p class="lead">Balon, tabak, mum ve konfeti… Seçin, sepete atın, kartla güvenle ödeyin. Mersin içinde aynı gün kapınıza getirelim.</p>'
-  +'<div class="hero-cta"><a class="btn btn-pink btn-lg" href="#/magaza">Alışverişe başla '+icon("arrow")+'</a><a class="btn btn-line btn-lg" href="#/paketler">Hazır paketler</a></div>'
+  +'<div class="hero-cta"><a class="btn btn-pink btn-lg" href="#/magaza">Alışverişe başla '+icon("arrow")+'</a><a class="btn btn-line btn-lg" href="#/paketler">Hazır koleksiyonlar</a></div>'
   +'<div class="hero-points"><span>'+icon("bolt")+'Aynı gün teslimat</span><span>'+icon("shield")+'Güvenli kart ödemesi</span><span>'+icon("gift")+'Kolay sipariş</span></div></div>'
   +'<div class="hero-art" aria-hidden="true"><div class="halo"></div>'+bouquet()+confetti()
   +'<svg class="spark s1" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z"/></svg><svg class="spark s2" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z"/></svg><svg class="spark s3" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z"/></svg>'
@@ -61,7 +61,7 @@ B.route(/^\/$/, function(){
   +'<section class="sec sec-soft"><div class="wrap">'+secHead("Parti temaları","Her kutlamaya uygun","Temayı seçin, uyumlu ürünler karşınıza gelsin.")+'<div class="themes">'+themes+'</div></div></section>'
   +(function(){ var r=ui.reviews().slice(0,6); return r.length?'<section class="sec"><div class="wrap">'+secHead("Yorumlar","Müşterilerimiz ne diyor")+ui.revHtml(r)+'</div></section>':''; })()
   +'<section class="sec"><div class="wrap"><div class="trust rv"><div>'+icon("truck")+'<span><b>Aynı gün teslimat</b><p>Mersin içi, siparişiniz aynı gün kapınızda</p></span></div><div>'+icon("shield")+'<span><b>Güvenli ödeme</b><p>3D Secure ile kart ödemesi</p></span></div><div>'+icon("box")+'<span><b>Özenli paketleme</b><p>Balonlar şişmeden/hasarsız ulaşır</p></span></div><div>'+icon("chat")+'<span><b>Destek</b><p>Siparişiniz için yanınızdayız</p></span></div></div></div></section>'
-  +'<section class="sec" style="padding-top:0"><div class="wrap"><div class="ring rv"><div><h2>Parti hazırlığı bu kadar kolay.</h2><p>Hazır paketlerle tek dokunuşta bütün parti malzemelerinizi sepete ekleyin.</p><a class="btn btn-white btn-lg" href="#/paketler">Paketlere göz at '+icon("arrow")+'</a></div><div class="art">'+(pf?'<div class="disc float"><img src="'+pf.images[0].src+'" alt=""></div>':'')+'</div></div></div></section>';
+  +'<section class="sec" style="padding-top:0"><div class="wrap"><div class="ring rv"><div><h2>Parti hazırlığı bu kadar kolay.</h2><p>Hazır koleksiyonlarla tek dokunuşta bütün parti malzemelerinizi sepete ekleyin.</p><a class="btn btn-white btn-lg" href="#/paketler">Koleksiyonlara göz at '+icon("arrow")+'</a></div><div class="art">'+(pf?'<div class="disc float"><img src="'+pf.images[0].src+'" alt=""></div>':'')+'</div></div></div></section>';
   return {html:html,title:"Balon & Parti Malzemeleri · Mersin Aynı Gün Teslimat"};
 });
 
@@ -130,7 +130,7 @@ B.route(/^\/urun\/([\w-]+)$/, function(m){
     +'<div class="buyrow" style="margin-top:12px"><button class="btn btn-ink btn-block" id="pbuy" '+(v.stock<=0?"disabled":"")+'>'+icon("bolt")+' Hemen satın al</button></div>'
     +'<p class="shipnote">'+money(C.delivery.freeOver)+' üzeri ücretsiz teslimat &nbsp;·&nbsp; Güvenli ödeme</p>'
     +eta()
-    +'<div class="trust"><div><b>Aynı gün</b><span>Mersin içi teslimat</span></div><div><b>Güvenli</b><span>Kart ile ödeme</span></div><div><b>Özenle</b><span>Paketlenir</span></div><div><b>'+money(C.delivery.freeOver)+'+</b><span>Ücretsiz teslimat</span></div></div>'
+    +'<div class="tgrid"><div><b>Aynı gün</b><span>Mersin içi teslimat</span></div><div><b>Güvenli</b><span>Kart ile ödeme</span></div><div><b>Özenle</b><span>Paketlenir</span></div><div><b>'+money(C.delivery.freeOver)+'+</b><span>Ücretsiz teslimat</span></div></div>'
     +'<div class="dbox">'+icon("truck")+'<div><b>Mersin içi aynı gün teslimat</b><p>'+esc(zones)+' ilçelerine teslimat. '+money(C.delivery.freeOver)+' üzeri ücretsiz.</p></div></div>'
     +'<div class="acc"><details open><summary>Ürün açıklaması '+icon("plus")+'</summary><div class="body"><p>'+esc(p.desc)+'</p><p>Ürün kodu: '+esc(v.sku)+'</p></div></details>'
     +'<details><summary>Teslimat '+icon("plus")+'</summary><div class="body"><p>Siparişiniz hazırlanıp kurye ile adresinize ulaştırılır. Teslimat yalnızca Mersin içindir; süre yoğunluğa ve adrese göre değişebilir. <a class="link" href="#/sayfa/teslimat">Ayrıntılar</a></p></div></details>'
@@ -147,19 +147,42 @@ B.route(/^\/urun\/([\w-]+)$/, function(m){
   return {html:html,title:p.name,after:function(){ draw(); }};
 });
 
-/* ================= PACKAGES ================= */
-var PACKS=[
- {name:"Doğum Günü Seti",c:"#FFE3F2",hot:false,note:"Klasik ve eksiksiz",picks:[["folyo-balon"],["tabak-bardak"],["mum-pasta"],["konfeti"]]},
- {name:"Bebek Partisi",c:"#CFEBFF",hot:true,note:"En çok tercih edilen",picks:[["folyo-balon","bebek"],["tabak-bardak","bebek"],["susler","bebek"],["konfeti"]]},
- {name:"Sürpriz Kutlama",c:"#FFF0C2",hot:false,note:"Hızlı ve etkileyici",picks:[["folyo-balon"],["lateks-balon"],["balon-aksesuar"],["konfeti"]]},
- {name:"Sofra Süsleme",c:"#D7F3E3",hot:false,note:"Masanız hazır olsun",picks:[["tabak-bardak"],["sofra"],["mum-pasta"],["susler"]]}
-];
-function buildPack(pk){ var items=[]; pk.picks.forEach(function(x){ var p=firstIn(x[0],x[1]); if(p&&items.indexOf(p)<0) items.push(p); }); return items; }
+/* ================= COLLECTIONS (ready sets by budget) ================= */
+var AGES=[["","Tümü"],["1 Yaş","1 Yaş"],["Çocuk","Çocuk"],["Yetişkin","Yetişkin"]];
+function setItems(s){
+  var out=[]; (s.lines||[]).forEach(function(l){ var p=B.byId&&B.byId[l.p]; if(!p) p=(B.CAT.products||[]).filter(function(x){return x.id===l.p;})[0]; if(!p||!p.online) return; var v=B.variantOf(p,l.v); if(!v||v.stock<=0) return; var q=Math.min(l.q,v.stock); var im=(v.images&&v.images[0])||p.images[0]; out.push({p:p,v:v,q:q,img:im}); });
+  return out;
+}
 B.route(/^\/paketler$/, function(){
-  var html='<div class="wrap"><div class="shop-head"><div class="crumbs"><a href="#/">Ana Sayfa</a><span class="sep">/</span><span>Hazır Paketler</span></div><h1>Hazır parti paketleri</h1><p>Tek dokunuşla ürünleri sepete ekleyin, sepette dilediğiniz gibi değiştirin.</p></div><div class="pk-grid" style="padding:24px 0 90px">'
-  +PACKS.map(function(pk,i){ var items=buildPack(pk); if(!items.length) return ""; var tot=items.reduce(function(a,p){return a+B.prices(p).min;},0);
-   return '<div class="pk rv'+(pk.hot?" hot":"")+'" style="--d:'+i*.08+'s">'+(pk.hot?'<span class="tag" style="left:auto;right:18px;top:18px;color:var(--pink)">Popüler</span>':"")+'<div class="stack" style="--c:'+pk.c+'">'+items.slice(0,3).map(function(p){return '<img src="'+p.images[0].src+'" alt="">';}).join("")+'</div><h3>'+esc(pk.name)+'</h3><p>'+esc(pk.note)+'</p><ul>'+items.map(function(p){return '<li>'+esc(p.name)+'</li>';}).join("")+'</ul><div class="pr"><span class="price">'+money(tot)+'</span></div><button class="btn btn-pink btn-block" data-pack="'+i+'">'+icon("bag")+' Sete ekle</button></div>'; }).join("")+'</div></div>';
-  return {html:html,title:"Hazır Paketler",after:function(){ $$("[data-pack]").forEach(function(b){ b.onclick=function(){ var items=buildPack(PACKS[Number(b.dataset.pack)]); items.forEach(function(p){ var v=p.variants.filter(function(x){return x.stock>0;})[0]; if(v) B.addToCart(p.id,v.id,1); }); B.toast("Paket sepete eklendi"); ui.openDrawer(); }; }); }};
+  var SETS=window.__SETS__||[], age="";
+  function card(s){
+    var it=setItems(s); if(it.length<3) return "";
+    var tot=it.reduce(function(a,x){return a+x.v.price*x.q;},0), n=it.reduce(function(a,x){return a+x.q;},0);
+    var ims=[]; it.forEach(function(x){ if(ims.length<3&&!x.img.bg&&ims.indexOf(x.img.src)<0) ims.push(x.img.src); });
+    return '<article class="set"><div class="stack" style="--c:'+s.bg+'">'+ims.map(function(src){return '<img src="'+src+'" alt="" loading="lazy">';}).join("")+'</div>'
+    +'<span class="pill">'+esc(s.age)+'</span><h3>'+esc(s.name)+'</h3><p>'+esc(s.blurb)+'</p>'
+    +'<div class="set-pr"><span class="price">'+money(tot)+'</span><small>'+n+' parça</small></div>'
+    +'<details><summary>Set içeriği ('+it.length+' ürün) '+icon("plus")+'</summary><ul class="set-items">'+it.map(function(x){ var o=x.v.o?Object.keys(x.v.o).map(function(k){return x.v.o[k];}).join(" · "):""; return '<li><img src="'+x.img.src+'" alt="" loading="lazy"><span><b>'+esc(x.p.name)+'</b>'+(o?'<small>'+esc(o)+'</small>':'')+'</span><em>× '+x.q+'</em></li>'; }).join("")+'</ul></details>'
+    +'<button class="btn btn-pink btn-block" data-set="'+s.id+'">'+icon("bag")+' Tüm seti sepete ekle</button></article>';
+  }
+  function body(){
+    var tiers=[]; SETS.forEach(function(s){ if(tiers.indexOf(s.tier)<0) tiers.push(s.tier); }); tiers.sort(function(a,b){return a-b;});
+    return tiers.map(function(t){
+      var list=SETS.filter(function(s){return s.tier===t&&(!age||s.age===age);}); var cards=list.map(card).join(""); if(!cards) return "";
+      return '<section class="tier" id="b'+t+'"><div class="tier-h"><h2>≈ '+money(t)+'</h2><span>'+esc(list[0].tierName)+'</span></div><div class="set-grid">'+cards+'</div></section>';
+    }).join("")||'<div class="empty"><h3>Bu seçim için set yok</h3><a class="btn btn-pink mt-s" href="#/magaza">Tüm ürünler</a></div>';
+  }
+  var tiers=[]; SETS.forEach(function(s){ if(tiers.indexOf(s.tier)<0) tiers.push(s.tier); }); tiers.sort(function(a,b){return a-b;});
+  var html='<div class="wrap"><div class="shop-head"><div class="crumbs"><a href="#/">Ana Sayfa</a><span class="sep">/</span><span>Koleksiyonlar</span></div><h1>Hazır parti koleksiyonları</h1><p>Bütçenizi ve yaşı seçin; uyumlu renklerde hazırlanmış setin hepsini tek dokunuşla sepete ekleyin. Sepette dilediğiniz gibi değiştirebilirsiniz.</p></div>'
+  +'<div class="chips" id="agechips">'+AGES.map(function(a){return '<button type="button" data-age="'+a[0]+'" class="'+(a[0]===""?"on":"")+'">'+a[1]+'</button>';}).join("")+'</div>'
+  +'<div class="budgets" id="budgets"><span>Bütçe:</span>'+tiers.map(function(t){return '<a href="#" data-b="'+t+'">'+money(t)+'</a>';}).join("")+'</div>'
+  +'<div id="sets">'+body()+'</div><div style="height:80px"></div></div>';
+  return {html:html,title:"Hazır Parti Koleksiyonları",after:function(){
+    function bind(){ $$("[data-set]").forEach(function(b){ b.onclick=function(){ var s=SETS.filter(function(x){return x.id===b.dataset.set;})[0]; var it=setItems(s); it.forEach(function(x){ B.addToCart(x.p.id,x.v.id,x.q); }); B.toast("Set sepete eklendi ("+it.length+" ürün)"); setTimeout(ui.openDrawer,500); }; }); }
+    $$("[data-age]").forEach(function(b){ b.onclick=function(){ age=b.dataset.age; $$("[data-age]").forEach(function(x){x.classList.toggle("on",x===b);}); $("#sets").innerHTML=body(); bind(); }; });
+    $$("[data-b]").forEach(function(a){ a.onclick=function(e){ e.preventDefault(); var el=document.getElementById("b"+a.dataset.b); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }; });
+    bind();
+  }};
 });
 
 /* ================= CHECKOUT ================= */

@@ -26,14 +26,14 @@ function shell(){
   +'<li><a class="nl" href="#/magaza">Tüm Ürünler</a></li>'
   +'<li><button class="nl" type="button">Kategoriler '+icon("caret","caret")+'</button><div class="drop">'+cats+'</div></li>'
   +'<li><button class="nl" type="button">Parti Temaları '+icon("caret","caret")+'</button><div class="drop">'+themes+'</div></li>'
-  +'<li><a class="nl" href="#/paketler">Hazır Paketler</a></li>'
+  +'<li><a class="nl" href="#/paketler">Koleksiyonlar</a></li>'
   +'<li class="spacer"></li>'
   +'<li><a class="nl hot" href="#/sayfa/teslimat">'+icon("bolt")+' Aynı Gün Teslimat</a></li>'
   +'</ul></div></nav></header>'
   +'<main id="app" tabindex="-1"></main>'
   +'<footer class="ft"><div class="wrap">'
   +'<div class="ft-top"><div class="about"><img src="img/logo.webp" alt="'+esc(C.brand)+'"><p>Doğum günü, baby shower, söz, nişan, mezuniyet… Her kutlama için balon ve parti malzemeleri. Mersin içine aynı gün teslimat.</p></div>'
-  +'<div><h4>Alışveriş</h4><ul><li><a href="#/magaza">Tüm ürünler</a></li>'+B.CAT.categories.slice(0,5).map(function(c){return '<li><a href="#/magaza?cat='+c.id+'">'+esc(c.name)+'</a></li>';}).join("")+'<li><a href="#/paketler">Hazır paketler</a></li></ul></div>'
+  +'<div><h4>Alışveriş</h4><ul><li><a href="#/magaza">Tüm ürünler</a></li>'+B.CAT.categories.slice(0,5).map(function(c){return '<li><a href="#/magaza?cat='+c.id+'">'+esc(c.name)+'</a></li>';}).join("")+'<li><a href="#/paketler">Koleksiyonlar</a></li></ul></div>'
   +'<div><h4>Müşteri hizmetleri</h4><ul><li><a href="#/siparis-takip">Sipariş takibi</a></li><li><a href="#/sayfa/teslimat">Teslimat bilgileri</a></li><li><a href="#/sayfa/iade-ve-iptal">İade ve iptal</a></li><li><a href="#/sayfa/odeme-guvenligi">Ödeme güvenliği</a></li><li><a href="#/sayfa/sss">Sık sorulan sorular</a></li><li><a href="#/sayfa/iletisim">İletişim</a></li></ul></div>'
   +'<div><h4>Kurumsal</h4><ul><li><a href="#/sayfa/hakkimizda">Hakkımızda</a></li><li><a href="#/sayfa/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a></li><li><a href="#/sayfa/on-bilgilendirme">Ön bilgilendirme formu</a></li><li><a href="#/sayfa/gizlilik-ve-kvkk">Gizlilik ve KVKK</a></li><li><a href="#/sayfa/cerez-politikasi">Çerez politikası</a></li></ul></div></div>'
   +'<div class="help"><div>'+icon("truck")+'<span>Teslimat bölgesi<small>Mersin: '+esc(zones)+'</small></span></div><div>'+icon("clock")+'<span>Çalışma saatleri<small>'+esc(C.company.saat)+'</small></span></div><div>'+icon("phone")+'<span>Bize ulaşın<small>'+esc(C.company.tel)+'</small></span></div></div>'
@@ -43,7 +43,7 @@ function shell(){
   +'<div class="scrim" id="scrim"></div>'
   +'<aside class="drawer" id="drawer" aria-label="Sepet" aria-hidden="true"></aside>'
   +'<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>'
-  +'<div class="mnav" id="mnav"><div class="mnav-top"><img src="img/logo.webp" width="58" height="58" alt="" style="border-radius:16px"><button class="xbtn" id="mclose" aria-label="Kapat">'+icon("x")+'</button></div><a href="#/">Ana Sayfa</a><a href="#/magaza">Tüm Ürünler</a><a href="#/paketler">Hazır Paketler</a><a href="#/siparis-takip">Sipariş Takibi</a><h4>Kategoriler</h4>'+mcats+'<h4>Parti Temaları</h4>'+mthemes+'<h4>Bilgi</h4><a href="#/sayfa/teslimat">Teslimat</a><a href="#/sayfa/iade-ve-iptal">İade ve iptal</a><a href="#/sayfa/iletisim">İletişim</a></div>'
+  +'<div class="mnav" id="mnav"><div class="mnav-top"><img src="img/logo.webp" width="58" height="58" alt="" style="border-radius:16px"><button class="xbtn" id="mclose" aria-label="Kapat">'+icon("x")+'</button></div><a href="#/">Ana Sayfa</a><a href="#/magaza">Tüm Ürünler</a><a href="#/paketler">Koleksiyonlar</a><a href="#/siparis-takip">Sipariş Takibi</a><h4>Kategoriler</h4>'+mcats+'<h4>Parti Temaları</h4>'+mthemes+'<h4>Bilgi</h4><a href="#/sayfa/teslimat">Teslimat</a><a href="#/sayfa/iade-ve-iptal">İade ve iptal</a><a href="#/sayfa/iletisim">İletişim</a></div>'
   +'<div class="toasts" id="toasts" aria-live="polite"></div><canvas id="confetti"></canvas>';
   document.body.insertAdjacentHTML("afterbegin", html);
 }
