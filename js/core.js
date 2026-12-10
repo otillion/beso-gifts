@@ -185,6 +185,22 @@ function markNav(p){ $$(".bnav a[data-b]").forEach(function(a){ var h=a.dataset.
 function closeAll(){ $$(".drawer.open,.scrim.open,.modal.open").forEach(function(e){e.classList.remove("open");}); document.body.style.overflow=""; }
 window.addEventListener("hashchange", render);
 
+
+/* ---------- live shared stock from Firestore (shop system <-> site); public read of /stock only ---------- */
+(function(){
+  var f=C.fb; if(!f||!f.projectId) return; var map={};
+  function pull(tok){
+    var u="https://firestore.googleapis.com/v1/projects/"+f.projectId+"/databases/(default)/documents/stock?pageSize=300"+(tok?"&pageToken="+tok:"");
+    return fetch(u,{cache:"no-store"}).then(function(r){return r.ok?r.json():{};}).then(function(d){
+      (d.documents||[]).forEach(function(x){ var id=x.name.split("/").pop(), q=x.fields&&x.fields.q; if(q){ map[id]=Number(q.integerValue!=null?q.integerValue:q.doubleValue); } });
+      return d.nextPageToken?pull(d.nextPageToken):null; });
+  }
+  function apply(){ var n=0; CAT.products.forEach(function(p){ p.variants.forEach(function(v){ if(map[v.id]!=null){ v.stock=Math.max(0,map[v.id]); n++; } }); });
+    cart=cart.filter(function(l){ var p=byId[l.pid]; if(!p) return false; var v=variantOf(p,l.vid); if(v.stock<=0) return false; if(l.qty>v.stock) l.qty=v.stock; return true; }); return n; }
+  function run(){ pull().then(function(){ if(apply()){ saveCart(); render(); } }).catch(function(){}); }
+  setTimeout(run,0); setInterval(run,60000);
+})();
+
 window.B = {CAT:CAT,C:C,$:$,$$:$$,esc:esc,money:money,lsGet:lsGet,lsSet:lsSet,trLower:trLower,byId:byId,bySlug:bySlug,catName:catName,themeName:themeName,visible:visible,variantOf:variantOf,totalStock:totalStock,prices:prices,colorFor:colorFor,
   cartLines:cartLines,discRate:discRate,lineTotal:lineTotal,cartCount:cartCount,subtotal:subtotal,addToCart:addToCart,setQty:setQty,clearCart:clearCart,onCart:function(f){listeners.push(f);},zoneById:zoneById,lineLabel:lineLabel,deliveryFee:deliveryFee,
   INV:INV,API:API,toast:toast,flyTo:flyTo,confetti:confetti,reveal:reveal,icon:icon,balloon:balloon,route:route,go:go,render:render,closeAll:closeAll};

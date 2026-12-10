@@ -3,6 +3,7 @@ window.CFG = {
   brand: "Parti Yolda",
   slogan: "Doğum günü & parti malzemeleri",
   demo: true, // true: fiyatlar/stoklar örnektir, ödeme simülasyondur
+  fb: null, // shared live stock: {projectId:"..."} (Firebase project id; set after Firebase setup)
   currency: "₺",
   company: {
     unvan: "M. Basem Jalab (Parti Yolda)",
