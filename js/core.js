@@ -19,6 +19,7 @@ try{ var LOC = JSON.parse(localStorage.getItem("beso_inv")||"null"); if(LOC && (
     if(g.company){ for(var k in g.company){ if(g.company[k]!=="" && g.company[k]!=null) C.company[k]=g.company[k]; } }
     if(g.freeOver!=null) C.delivery.freeOver=Number(g.freeOver);
     if(g.minutes!=null) C.delivery.minutes=Number(g.minutes);
+    if(g.discount){ var dd=g.discount; if(dd.minPrice!=null) C.discount.minPrice=Number(dd.minPrice); if(dd.p2!=null) C.discount.p2=Number(dd.p2); if(dd.p3!=null) C.discount.p3=Number(dd.p3); }
     if(g.zones){ C.delivery.zones.forEach(function(z){ if(g.zones[z.id]!=null) z.fee=Number(g.zones[z.id]); }); }
     if(g.demo!=null) C.demo=!!g.demo;
     if(g.clarity) C.clarity=String(g.clarity).trim();
@@ -53,8 +54,11 @@ function colorFor(label){ var l=trLower(label); if(COLORS[l]) return COLORS[l]; 
 var cart = lsGet("beso_cart", []);
 var listeners = [];
 function saveCart(){ lsSet("beso_cart", cart); listeners.forEach(function(f){ f(); }); }
+function discRate(price,q){ var d=C.discount; if(!d||price<d.minPrice) return 0; return q>=3?(d.p3||0):(q>=2?(d.p2||0):0); }
+function lineTotal(price,q,tierQty){ var r=discRate(price,tierQty||q); return Math.round(price*q*(100-r))/100; }
 function cartLines(){
-  var out=[]; cart.forEach(function(l){ var p=byId[l.pid]; if(!p) return; var v=variantOf(p,l.vid); out.push({pid:p.id,vid:l.vid,qty:l.qty,p:p,v:v,line:v.price*l.qty,label:lineLabel(p,v,l.vid)}); }); return out;
+  var tot={}; cart.forEach(function(l){ tot[l.pid]=(tot[l.pid]||0)+l.qty; });
+  var out=[]; cart.forEach(function(l){ var p=byId[l.pid]; if(!p) return; var v=variantOf(p,l.vid); var off=discRate(v.price,tot[l.pid]); out.push({pid:p.id,vid:l.vid,qty:l.qty,p:p,v:v,off:off,full:v.price*l.qty,line:lineTotal(v.price,l.qty,tot[l.pid]),label:lineLabel(p,v,l.vid)}); }); return out;
 }
 function cartCount(){ return cart.reduce(function(a,l){return a+l.qty;},0); }
 function subtotal(){ return cartLines().reduce(function(a,l){return a+l.line;},0); }
@@ -182,6 +186,6 @@ function closeAll(){ $$(".drawer.open,.scrim.open,.modal.open").forEach(function
 window.addEventListener("hashchange", render);
 
 window.B = {CAT:CAT,C:C,$:$,$$:$$,esc:esc,money:money,lsGet:lsGet,lsSet:lsSet,trLower:trLower,byId:byId,bySlug:bySlug,catName:catName,themeName:themeName,visible:visible,variantOf:variantOf,totalStock:totalStock,prices:prices,colorFor:colorFor,
-  cartLines:cartLines,cartCount:cartCount,subtotal:subtotal,addToCart:addToCart,setQty:setQty,clearCart:clearCart,onCart:function(f){listeners.push(f);},zoneById:zoneById,lineLabel:lineLabel,deliveryFee:deliveryFee,
+  cartLines:cartLines,discRate:discRate,lineTotal:lineTotal,cartCount:cartCount,subtotal:subtotal,addToCart:addToCart,setQty:setQty,clearCart:clearCart,onCart:function(f){listeners.push(f);},zoneById:zoneById,lineLabel:lineLabel,deliveryFee:deliveryFee,
   INV:INV,API:API,toast:toast,flyTo:flyTo,confetti:confetti,reveal:reveal,icon:icon,balloon:balloon,route:route,go:go,render:render,closeAll:closeAll};
 })();

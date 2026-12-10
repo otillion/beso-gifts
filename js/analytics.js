@@ -1,4 +1,4 @@
-/* Beso Gifts — Microsoft Clarity (ısı haritası + oturum kaydı + AI özetleri).
+/* Parti Yolda — Microsoft Clarity (ısı haritası + oturum kaydı + AI özetleri).
    KVKK: yalnızca ziyaretçi "Kabul et" derse yüklenir. Proje kimliği config.js veya yönetim panelinden gelir. */
 (function(){
 var C=window.CFG||{}, B=window.B, ID=(C.clarity||"").trim(), K="beso_consent";

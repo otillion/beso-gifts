@@ -24,7 +24,7 @@ B.route(/^\/$/, function(){
   picks=picks.slice(0,8);
   var themes=B.CAT.themes.map(function(t,i){ var ps=online().filter(function(p){return p.themes.indexOf(t.id)>-1;}); ps.sort(function(a,b){return (a.images[0].bg?1:0)-(b.images[0].bg?1:0);}); var sn={},u=ps.filter(function(x){var k=x.images[0].src;if(sn[k])return false;sn[k]=1;return true;}); return {t:t,ps:u.length>=2?u:ps,n:ps.length}; }).filter(function(x){return x.ps.length>=2;}).slice(0,8)
    .map(function(x,i){ return '<a class="theme '+TINTS[i%6]+' rv" style="--d:'+(i%4)*.07+'s" href="#/magaza?tema='+x.t.id+'"><div class="imgs"><img src="'+x.ps[0].images[0].src+'" alt="" loading="lazy"><img src="'+x.ps[1].images[0].src+'" alt="" loading="lazy"></div><h3>'+esc(x.t.name)+'</h3><p>'+x.n+' ürün</p><span class="go">'+icon("arrow")+'</span></a>'; }).join("");
-  var mq=["Aynı gün teslimat","Folyo balonlar","Lateks balonlar","Tabak & bardak","Mum & pasta süsleri","Konfeti & efekt","Banner & süsler","Kartla güvenli ödeme","Mersin içi hızlı teslimat"];
+  var mq=["1–2 saatte teslimat","Folyo balonlar","Lateks balonlar","Tabak & bardak","Mum & pasta süsleri","Konfeti & efekt","Banner & süsler","Kartla güvenli ödeme","Mersin içi hızlı teslimat"];
   var mqh=mq.map(function(s){return "<span>"+s+"</span>";}).join(""); mqh+=mqh;
   var scooter='<svg class="scoot" viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="#17121A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="58" r="9" fill="#fff"/><circle cx="62" cy="58" r="9" fill="#fff"/><path d="M18 58h18l10-24h10M44 34l-4-8M56 34l4 24"/></g><rect x="26" y="44" width="22" height="14" rx="3" fill="#E40981"/><g transform="translate(34 14)"><path d="M10 0C4 0 1 5 1 10c0 6 5 10 9 11 4-1 9-5 9-11 0-5-3-10-9-10Z" fill="#FFE08A"/><path d="M10 21c-2 3 2 5 0 9" stroke="#17121A" stroke-width="1.5" fill="none"/></g></svg>';
   function bouquet(){
@@ -46,9 +46,9 @@ B.route(/^\/$/, function(){
   +'<section class="hero"><div class="wrap hero-grid"><div>'
   +'<span class="eyebrow">Mersin\'in parti malzemeleri mağazası</span>'
   +'<h1><span class="w"><i style="--i:0">Her kutlama,</i></span> <span class="w"><i style="--i:1"><em>balonlarla<svg viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M3 14C60 4 120 4 180 9s90 4 117-3"/></svg></em></i></span> <span class="w"><i style="--i:2">daha güzel.</i></span></h1>'
-  +'<p class="lead">Balon, tabak, mum ve konfeti… Seçin, sepete atın, kartla güvenle ödeyin. Mersin içinde aynı gün kapınıza getirelim.</p>'
+  +'<p class="lead">Balon, tabak, mum ve konfeti… Seçin, sepete atın, kartla güvenle ödeyin. Mersin içinde bölgeye göre 1–2 saatte kapınıza getirelim.</p>'
   +'<div class="hero-cta"><a class="btn btn-pink btn-lg" href="#/magaza">Alışverişe başla '+icon("arrow")+'</a><a class="btn btn-line btn-lg" href="#/paketler">Hazır koleksiyonlar</a></div>'
-  +'<div class="hero-points"><span>'+icon("bolt")+'Aynı gün teslimat</span><span>'+icon("shield")+'Güvenli kart ödemesi</span><span>'+icon("gift")+'Kolay sipariş</span></div></div>'
+  +'<div class="hero-points"><span>'+icon("bolt")+'1–2 saatte teslimat</span><span>'+icon("shield")+'Güvenli kart ödemesi</span><span>'+icon("gift")+'Kolay sipariş</span></div></div>'
   +'<div class="hero-art" aria-hidden="true"><div class="halo"></div>'+bouquet()+confetti()
   +'<svg class="spark s1" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z"/></svg><svg class="spark s2" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z"/></svg><svg class="spark s3" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z"/></svg>'
   +'</div></div></section>'
@@ -56,13 +56,13 @@ B.route(/^\/$/, function(){
   +'<section class="sec"><div class="wrap">'+secHead("Kategoriler","Ne arıyorsunuz?","Tüm parti malzemeleri tek yerde.",["#/magaza","Tüm ürünler"])+'<div class="cat-row">'+cats+'</div></div></section>'
   +'<section class="sec sec-soft"><div class="wrap">'+secHead("Öne çıkanlar","Sepete atmaya hazır","Sık tercih edilen ürünlerden bir seçki.",["#/magaza","Hepsini gör"])+'<div class="grid">'+picks.map(ui.card).join("")+'</div></div></section>'
   +'<section class="sec"><div class="wrap">'+secHead("Nasıl çalışır?","3 adımda kapınızda","Hiç zorlanmadan, birkaç dokunuşla.")
-  +'<div class="how"><div class="step rv"><span class="n">1</span><div class="ic">'+icon("gift")+'</div><h3>Ürünleri seçin</h3><p>Balon, tabak, mum, konfeti… Beğendiklerinizi sepete atın.</p></div><div class="step rv" style="--d:.1s"><span class="n">2</span><div class="ic">'+icon("card")+'</div><h3>Kartla ödeyin</h3><p>Adresinizi yazın, güvenli ödeme sayfasında kartınızla ödeyin.</p></div><div class="step rv" style="--d:.2s"><span class="n">3</span><div class="ic">'+icon("truck")+'</div><h3>Kapınızda</h3><p>Siparişiniz hazırlanıp motokuryeyle Mersin içinde aynı gün size ulaşır.</p></div></div>'
+  +'<div class="how"><div class="step rv"><span class="n">1</span><div class="ic">'+icon("gift")+'</div><h3>Ürünleri seçin</h3><p>Balon, tabak, mum, konfeti… Beğendiklerinizi sepete atın.</p></div><div class="step rv" style="--d:.1s"><span class="n">2</span><div class="ic">'+icon("card")+'</div><h3>Kartla ödeyin</h3><p>Adresinizi yazın, güvenli ödeme sayfasında kartınızla ödeyin.</p></div><div class="step rv" style="--d:.2s"><span class="n">3</span><div class="ic">'+icon("truck")+'</div><h3>Kapınızda</h3><p>Siparişiniz hazırlanıp motokuryeyle Mersin içinde 1–2 saat içinde size ulaşır.</p></div></div>'
   +'<div class="route rv"><svg viewBox="0 0 1180 80" preserveAspectRatio="none"><path d="M0,40 C200,0 340,80 560,40 S 900,0 1180,40"/></svg>'+scooter+'</div></div></section>'
   +'<section class="sec sec-soft"><div class="wrap">'+secHead("Parti temaları","Her kutlamaya uygun","Temayı seçin, uyumlu ürünler karşınıza gelsin.")+'<div class="themes">'+themes+'</div></div></section>'
   +(function(){ var r=ui.reviews().slice(0,6); return r.length?'<section class="sec"><div class="wrap">'+secHead("Yorumlar","Müşterilerimiz ne diyor")+ui.revHtml(r)+'</div></section>':''; })()
-  +'<section class="sec"><div class="wrap"><div class="trust rv"><div>'+icon("truck")+'<span><b>Aynı gün teslimat</b><p>Mersin içi, siparişiniz aynı gün kapınızda</p></span></div><div>'+icon("shield")+'<span><b>Güvenli ödeme</b><p>3D Secure ile kart ödemesi</p></span></div><div>'+icon("box")+'<span><b>Özenli paketleme</b><p>Balonlar şişmeden/hasarsız ulaşır</p></span></div><div>'+icon("chat")+'<span><b>Destek</b><p>Siparişiniz için yanınızdayız</p></span></div></div></div></section>'
+  +'<section class="sec"><div class="wrap"><div class="trust rv"><div>'+icon("truck")+'<span><b>1–2 saatte teslimat</b><p>Mersin içi, bölgeye göre 1–2 saat içinde kapınızda</p></span></div><div>'+icon("shield")+'<span><b>Güvenli ödeme</b><p>3D Secure ile kart ödemesi</p></span></div><div>'+icon("box")+'<span><b>Özenli paketleme</b><p>Balonlar şişmeden/hasarsız ulaşır</p></span></div><div>'+icon("chat")+'<span><b>Destek</b><p>Siparişiniz için yanınızdayız</p></span></div></div></div></section>'
   +'<section class="sec" style="padding-top:0"><div class="wrap"><div class="ring rv"><div><h2>Parti hazırlığı bu kadar kolay.</h2><p>Hazır koleksiyonlarla tek dokunuşta bütün parti malzemelerinizi sepete ekleyin.</p><a class="btn btn-white btn-lg" href="#/paketler">Koleksiyonlara göz at '+icon("arrow")+'</a></div><div class="art">'+(pf?'<div class="disc float"><img src="'+pf.images[0].src+'" alt=""></div>':'')+'</div></div></div></section>';
-  return {html:html,title:"Balon & Parti Malzemeleri · Mersin Aynı Gün Teslimat"};
+  return {html:html,title:"Balon & Parti Malzemeleri · Mersin 1–2 Saatte Teslimat"};
 });
 
 /* ================= SHOP ================= */
@@ -85,7 +85,7 @@ B.route(/^\/magaza$/, function(m,q){
   var fthemes=B.CAT.themes.map(function(t){ var k=all.filter(function(p){return p.themes.indexOf(t.id)>-1;}).length; return k?'<a href="'+link({tema:tema===t.id?"":t.id})+'" class="'+(tema===t.id?"on":"")+'">'+esc(t.name)+' <small>'+k+'</small></a>':""; }).join("");
   var chips='<div class="chips"><a href="'+link({cat:""})+'" class="'+(!cat?"on":"")+'">Tümü</a>'+B.CAT.categories.map(function(c){return '<a href="'+link({cat:c.id})+'" class="'+(cat===c.id?"on":"")+'">'+esc(c.name)+'</a>';}).join("")+'</div>';
   var title=s?'“'+esc(s)+'” için sonuçlar':(cat?esc(B.catName[cat]):(tema?esc(B.themeName[tema]):"Tüm Ürünler"));
-  var html='<div class="wrap"><div class="shop-head"><div class="crumbs"><a href="#/">Ana Sayfa</a><span class="sep">/</span><span>Mağaza</span></div><h1>'+title+'</h1><p>Seçin, sepete atın — Mersin içinde aynı gün kapınızda.</p></div>'+chips
+  var html='<div class="wrap"><div class="shop-head"><div class="crumbs"><a href="#/">Ana Sayfa</a><span class="sep">/</span><span>Mağaza</span></div><h1>'+title+'</h1><p>Seçin, sepete atın — Mersin içinde 1–2 saat içinde kapınızda.</p></div>'+chips
   +'<div class="shop"><aside class="filters"><div class="fgroup"><h4>Kategoriler</h4>'+fcats+'</div><div class="fgroup"><h4>Parti temaları</h4>'+fthemes+'</div></aside><div>'
   +'<div class="toolbar"><span class="count">'+total+' ürün</span><select class="select" id="sort" aria-label="Sırala"><option value="">Önerilen sıralama</option><option value="artan"'+(sort==="artan"?" selected":"")+'>Fiyat: düşükten yükseğe</option><option value="azalan"'+(sort==="azalan"?" selected":"")+'>Fiyat: yüksekten düşüğe</option><option value="az"'+(sort==="az"?" selected":"")+'>Ada göre (A-Z)</option></select></div>'
   +(total?'<div class="grid">'+shown.map(ui.card).join("")+'</div>'+(total>n?'<div class="center" style="margin-top:44px"><a class="btn btn-line btn-lg" href="'+link({n:n+PAGE})+'">Daha fazla göster ('+(total-n)+')</a></div>':""):'<div class="empty"><h3>Sonuç bulunamadı</h3><p>Başka bir kelime deneyin veya kategorilere göz atın.</p><a class="btn btn-pink mt-s" href="#/magaza">Tüm ürünler</a></div>')
@@ -108,14 +108,13 @@ B.route(/^\/urun\/([\w-]+)$/, function(m){
   function qtyCards(v){
     var max=v.stock>0?v.stock:1, opts=[1,3,5,10].filter(function(q){return q<=max;});
     if(opts.length<2) return "";
-    return '<div class="qcards" role="group" aria-label="Adet seçin">'+opts.map(function(q){return '<button type="button" data-q="'+q+'" class="'+(st.qty===q?"on":"")+'"><b>'+q+' adet</b><span>'+money(v.price*q)+'</span></button>';}).join("")+'</div>';
+    return '<div class="qcards" role="group" aria-label="Adet seçin">'+opts.map(function(q){return '<button type="button" data-q="'+q+'" class="'+(st.qty===q?"on":"")+'"><b>'+q+' adet</b><span>'+money(B.lineTotal(v.price,q))+'</span>'+(B.discRate(v.price,q)?'<em>%'+B.discRate(v.price,q)+' indirim</em>':'')+'</button>';}).join("")+'</div>';
   }
   function eta(){
-    var cut=(C.delivery.cutoff!=null?C.delivery.cutoff:20), n=new Date(), h=n.getHours()+n.getMinutes()/60, left=cut-h, day=left>0&&h>=0;
-    var d2=new Date(n.getTime()+(day?0:86400000)), names=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
-    var when=day?"Bugün":"Yarın ("+names[d2.getDay()]+")";
-    var cd=day?'<p class="etacd">Bugün teslim için <b>'+Math.floor(left)+' sa '+Math.round((left%1)*60)+' dk</b> içinde sipariş verin.</p>':'<p class="etacd">Şu an sipariş verirseniz <b>yarın</b> teslim edilir.</p>';
-    return '<div class="eta">'+cd+'<div class="etl"><div><i>1</i><b>Sipariş</b><span>Bugün</span></div><div><i>2</i><b>Hazırlık</b><span>Özenle paketlenir</span></div><div><i>3</i><b>Teslim</b><span>'+when+'</span></div></div></div>';
+    var D=C.delivery, n=new Date(), h=n.getHours()+n.getMinutes()/60, openNow=h>=D.open&&h<D.close-0.0;
+    var win=D.window||"1–2 saat";
+    var cd=openNow?'<p class="etacd">Şimdi sipariş verin, <b>'+win+'</b> içinde kapınızda.</p>':'<p class="etacd">Şu an çalışma saati dışındayız; sipariş <b>yarın '+D.open+':00</b>\'dan itibaren '+win+' içinde teslim edilir.</p>';
+    return '<div class="eta">'+cd+'<div class="etl"><div><i>1</i><b>Sipariş</b><span>Şimdi</span></div><div><i>2</i><b>Hazırlık</b><span>Özenle paketlenir</span></div><div><i>3</i><b>Teslim</b><span>'+win+'</span></div></div></div>';
   }
   function draw(){
     var v=B.variantOf(p,st.vid); var imgs=v.images.length?v.images:p.images; if(st.img>=imgs.length) st.img=0;
@@ -128,14 +127,15 @@ B.route(/^\/urun\/([\w-]+)$/, function(m){
     +qtyCards(v)
     +'<div class="buyrow"><div class="qty"><button data-m="-1" aria-label="Azalt">'+icon("minus")+'</button><b>'+st.qty+'</b><button data-m="1" aria-label="Arttır">'+icon("plus")+'</button></div><button class="btn btn-pink" id="padd" '+(v.stock<=0?"disabled":"")+'>'+icon("bag")+' Sepete ekle</button></div>'
     +'<div class="buyrow" style="margin-top:12px"><button class="btn btn-ink btn-block" id="pbuy" '+(v.stock<=0?"disabled":"")+'>'+icon("bolt")+' Hemen satın al</button></div>'
+    +(C.discount&&v.price>=C.discount.minPrice?'<p class="discnote"><b>Adet indirimi:</b> 2 adette %'+C.discount.p2+', 3 ve üzeri adette %'+C.discount.p3+' indirim'+(st.qty>1&&B.discRate(v.price,st.qty)?' — <u>uygulandı ✓</u>':'')+'</p>':'')
     +'<p class="shipnote">'+money(C.delivery.freeOver)+' üzeri ücretsiz teslimat &nbsp;·&nbsp; Güvenli ödeme</p>'
     +eta()
-    +'<div class="tgrid"><div><b>Aynı gün</b><span>Mersin içi teslimat</span></div><div><b>Güvenli</b><span>Kart ile ödeme</span></div><div><b>Özenle</b><span>Paketlenir</span></div><div><b>'+money(C.delivery.freeOver)+'+</b><span>Ücretsiz teslimat</span></div></div>'
-    +'<div class="dbox">'+icon("truck")+'<div><b>Mersin içi aynı gün teslimat</b><p>'+esc(zones)+' ilçelerine teslimat. '+money(C.delivery.freeOver)+' üzeri ücretsiz.</p></div></div>'
+    +'<div class="tgrid"><div><b>1–2 saat</b><span>Mersin içi teslimat</span></div><div><b>Güvenli</b><span>Kart ile ödeme</span></div><div><b>Özenle</b><span>Paketlenir</span></div><div><b>'+money(C.delivery.freeOver)+'+</b><span>Ücretsiz teslimat</span></div></div>'
+    +'<div class="dbox">'+icon("truck")+'<div><b>Mersin içi 1–2 saatte teslimat</b><p>'+esc(zones)+' ilçelerine teslimat. '+money(C.delivery.freeOver)+' üzeri ücretsiz.</p></div></div>'
     +'<div class="acc"><details open><summary>Ürün açıklaması '+icon("plus")+'</summary><div class="body"><p>'+esc(p.desc)+'</p><p>Ürün kodu: '+esc(v.sku)+'</p></div></details>'
     +'<details><summary>Teslimat '+icon("plus")+'</summary><div class="body"><p>Siparişiniz hazırlanıp kurye ile adresinize ulaştırılır. Teslimat yalnızca Mersin içindir; süre yoğunluğa ve adrese göre değişebilir. <a class="link" href="#/sayfa/teslimat">Ayrıntılar</a></p></div></details>'
     +'<details><summary>İade ve değişim '+icon("plus")+'</summary><div class="body"><p>Hijyen, kişiye özel ve şişirilmiş balon gibi ürünlerde yasal istisnalar uygulanır. <a class="link" href="#/sayfa/iade-ve-iptal">İade koşullarını okuyun</a></p></div></details></div></div>'
-    $("#pdp").insertAdjacentHTML("beforeend",'<div class="buybar"><div class="bp">'+money(v.price*st.qty)+'<small>'+(st.qty>1?st.qty+' adet':'KDV dahil')+'</small></div><button class="btn btn-pink" id="padd2" '+(v.stock<=0?"disabled":"")+'>'+icon("bag")+' Sepete ekle</button></div>');
+    $("#pdp").insertAdjacentHTML("beforeend",'<div class="buybar"><div class="bp">'+money(B.lineTotal(v.price,st.qty))+'<small>'+(st.qty>1?st.qty+' adet'+(B.discRate(v.price,st.qty)?' · %'+B.discRate(v.price,st.qty)+' indirim':''):'KDV dahil')+'</small></div><button class="btn btn-pink" id="padd2" '+(v.stock<=0?"disabled":"")+'>'+icon("bag")+' Sepete ekle</button></div>');
     $$(".thumbs button").forEach(function(b){ b.onclick=function(){ st.img=Number(b.dataset.i); draw(); }; });
     ui.bindOpts($("#pdp"),p,st,draw);
     $$("[data-m]").forEach(function(b){ b.onclick=function(){ st.qty=Math.max(1,Math.min(v.stock||1,st.qty+Number(b.dataset.m))); draw(); }; });
@@ -157,7 +157,7 @@ B.route(/^\/paketler$/, function(){
   var SETS=window.__SETS__||[], age="";
   function card(s){
     var it=setItems(s); if(it.length<3) return "";
-    var tot=it.reduce(function(a,x){return a+x.v.price*x.q;},0), n=it.reduce(function(a,x){return a+x.q;},0);
+    var tot=it.reduce(function(a,x){return a+B.lineTotal(x.v.price,x.q);},0), n=it.reduce(function(a,x){return a+x.q;},0);
     var ims=[]; it.forEach(function(x){ if(ims.length<3&&!x.img.bg&&ims.indexOf(x.img.src)<0) ims.push(x.img.src); });
     return '<article class="set"><div class="stack" style="--c:'+s.bg+'">'+ims.map(function(src){return '<img src="'+src+'" alt="" loading="lazy">';}).join("")+'</div>'
     +'<span class="pill">'+esc(s.age)+'</span><h3>'+esc(s.name)+'</h3><p>'+esc(s.blurb)+'</p>'
@@ -199,19 +199,19 @@ B.route(/^\/odeme$/, function(){
   var zopts='<option value="">İlçe seçin</option>'+C.delivery.zones.map(function(z){return '<option value="'+z.id+'"'+(saved.zone===z.id?" selected":"")+'>'+esc(z.name)+'</option>';}).join("");
   var sl=slots(); var slopts=sl.map(function(s){return '<option>'+s+'</option>';}).join("");
   function fld(id,label,type,ph,val,extra){ return '<div class="fld" data-f="'+id+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" name="'+id+'" type="'+type+'" placeholder="'+(ph||"")+'" value="'+esc(val||"")+'" '+(extra||"")+'><div class="msg"></div></div>'; }
-  var sumLines=lines.map(function(l){ var im=l.v.images[0]||l.p.images[0]; return '<div class="sline"><div class="t"><img src="'+im.src+'" alt=""><b>'+l.qty+'</b></div><div><div class="nm">'+esc(l.p.name)+'</div>'+(l.label?'<div class="v">'+esc(l.label)+'</div>':"")+'</div><div class="p">'+money(l.line)+'</div></div>'; }).join("");
+  var sumLines=lines.map(function(l){ var im=l.v.images[0]||l.p.images[0]; return '<div class="sline"><div class="t"><img src="'+im.src+'" alt=""><b>'+l.qty+'</b></div><div><div class="nm">'+esc(l.p.name)+'</div>'+(l.label?'<div class="v">'+esc(l.label)+'</div>':"")+'</div><div class="p">'+(l.off?'<s>'+money(l.full)+'</s> ':'')+money(l.line)+'</div></div>'; }).join("");
   var html='<div class="wrap"><div class="co"><form id="coForm" novalidate><div class="crumbs"><a href="#/">Ana Sayfa</a><span class="sep">/</span><span>Ödeme</span></div><h1>Siparişi tamamla</h1>'
   +'<div class="cobox"><h2><span class="n">1</span>İletişim bilgileri</h2><div class="form"><div class="f2">'+fld("ad","Ad Soyad","text","Adınız Soyadınız",saved.ad,'autocomplete="name"')+fld("tel","Telefon","tel","05XX XXX XX XX",saved.tel,'autocomplete="tel" inputmode="tel"')+'</div>'+fld("mail","E-posta <em>(sipariş bilgilendirmesi için)</em>","email","ornek@mail.com",saved.mail,'autocomplete="email"')+'</div></div>'
   +'<div class="cobox"><h2><span class="n">2</span>Teslimat adresi (Mersin)</h2><div class="form"><div class="fld" data-f="zone"><label for="zone">İlçe</label><select id="zone">'+zopts+'</select><div class="msg"></div></div>'+fld("hood","Mahalle","text","Mahalle adı",saved.hood)+'<div class="fld" data-f="addr"><label for="addr">Açık adres</label><textarea id="addr" placeholder="Cadde / sokak, bina no, daire no, kat…">'+esc(saved.addr||"")+'</textarea><div class="msg"></div></div>'
   +'<div class="fld"><label for="note">Kurye / hediye notu <em>(isteğe bağlı)</em></label><input id="note" type="text" placeholder="Örn: Zili çalmayın, kapıya bırakın"></div>'
-  +'<div class="radios" id="modes"><label class="radio on"><input type="radio" name="mode" value="now" checked><span class="rb"></span><span><b>Hemen teslimat</b><small>Aynı gün, en kısa sürede</small></span></label><label class="radio"><input type="radio" name="mode" value="slot"><span class="rb"></span><span><b>Saat seçerek teslimat</b><small>İstediğiniz zaman aralığında</small></span></label></div>'
+  +'<div class="radios" id="modes"><label class="radio on"><input type="radio" name="mode" value="now" checked><span class="rb"></span><span><b>Hemen teslimat</b><small>1–2 saat içinde, bölgeye göre</small></span></label><label class="radio"><input type="radio" name="mode" value="slot"><span class="rb"></span><span><b>Saat seçerek teslimat</b><small>İstediğiniz zaman aralığında</small></span></label></div>'
   +'<div class="fld hide" id="slotBox"><label for="slot">Teslimat zamanı</label><select id="slot">'+slopts+'</select></div></div></div>'
   +'<div class="cobox"><h2><span class="n">3</span>Ödeme</h2><div class="radios"><label class="radio on"><input type="radio" name="pay" checked><span class="rb"></span><span><b>Kredi / banka kartı</b><small>3D Secure ile güvenli ödeme sayfasında ödenir</small></span><span class="rt">'+icon("card")+'</span></label></div>'
   +'<div class="secure">'+icon("lock")+'<span>Kart bilgileriniz bu sitede girilmez ve saklanmaz; lisanslı ödeme kuruluşunun güvenli sayfasında alınır.</span></div><div class="cards-logos"><span>VISA</span><span>MASTERCARD</span><span>TROY</span></div>'
   +(C.demo?'<p class="doc" style="padding:14px 0 0"><span class="ph">DEMO:</span> Bu sürümde gerçek ödeme alınmaz; “Siparişi onayla” butonu siparişi simüle eder.</p>':'')+'</div>'
   +'<div class="cobox"><div class="form"><label class="chk" data-f="c1"><input type="checkbox" id="c1"><span><a href="#/sayfa/on-bilgilendirme" target="_blank">Ön Bilgilendirme Formu</a>\'nu ve <a href="#/sayfa/mesafeli-satis-sozlesmesi" target="_blank">Mesafeli Satış Sözleşmesi</a>\'ni okudum, onaylıyorum.</span></label><label class="chk" data-f="c2"><input type="checkbox" id="c2"><span><a href="#/sayfa/gizlilik-ve-kvkk" target="_blank">Kişisel Verilerin Korunması Aydınlatma Metni</a>\'ni okudum.</span></label></div></div>'
   +'<button class="btn btn-pink btn-lg btn-block" id="submitBtn" type="submit">'+icon("lock")+' <span id="submitTxt">Siparişi onayla</span></button></form>'
-  +'<aside class="summary"><h2>Sipariş özeti</h2>'+sumLines+'<div class="sumrows"><div><span>Ara toplam</span><span id="rSub">'+money(sub)+'</span></div><div><span>Teslimat</span><span id="rFee">İlçe seçin</span></div><div class="tt"><span>Toplam</span><span id="rTot">'+money(sub)+'</span></div></div><div class="secure">'+icon("clock")+'<span>Mersin içi aynı gün teslimat</span></div></aside></div></div>';
+  +'<aside class="summary"><h2>Sipariş özeti</h2>'+sumLines+'<div class="sumrows"><div><span>Ara toplam</span><span id="rSub">'+money(sub)+'</span></div><div><span>Teslimat</span><span id="rFee">İlçe seçin</span></div><div class="tt"><span>Toplam</span><span id="rTot">'+money(sub)+'</span></div></div><div class="secure">'+icon("clock")+'<span>Mersin içi 1–2 saatte teslimat</span></div></aside></div></div>';
   return {html:html,title:"Ödeme",after:function(){
     var form=$("#coForm"), zone=$("#zone");
     function fee(){ var f=B.deliveryFee(zone.value,sub); $("#rFee").textContent=f===null?"İlçe seçin":(f===0?"Ücretsiz":money(f)); $("#rTot").textContent=money(sub+(f||0)); return f; }
@@ -235,7 +235,7 @@ B.route(/^\/odeme$/, function(){
       B.lsSet("beso_cust",{ad:ad,tel:$("#tel").value,mail:mail,zone:zone.value,hood:hood,addr:addr});
       var btn=$("#submitBtn"); btn.disabled=true; $("#submitTxt").textContent="Güvenli ödeme hazırlanıyor…";
       setTimeout(function(){
-        var o=B.API.createOrder({lines:lines.map(function(l){return {name:l.p.name,variant:l.label,qty:l.qty,price:l.v.price,img:(l.v.images[0]||l.p.images[0]).src};}),customer:{ad:ad,tel:$("#tel").value,mail:mail},address:hood+" Mah. "+addr,zone:B.zoneById(zone.value).name,note:$("#note").value.trim(),mode:mode==="slot"?$("#slot").value:"Hemen (aynı gün)",sub:sub,fee:f,total:sub+f});
+        var o=B.API.createOrder({lines:lines.map(function(l){return {name:l.p.name,variant:l.label,qty:l.qty,price:Math.round(l.line/l.qty*100)/100,img:(l.v.images[0]||l.p.images[0]).src};}),customer:{ad:ad,tel:$("#tel").value,mail:mail},address:hood+" Mah. "+addr,zone:B.zoneById(zone.value).name,note:$("#note").value.trim(),mode:mode==="slot"?$("#slot").value:"Hemen (1–2 saat)",sub:sub,fee:f,total:sub+f});
         B.clearCart(); B.go("/siparis/"+o.no);
       },1400);
     };
