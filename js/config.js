@@ -19,13 +19,13 @@ window.CFG = {
   delivery: {
     minutes: 60,           // hedef süre (dakika)
     cutoff: 20,            // bugün teslim için son sipariş saati (24 saat)
-    freeOver: 750,         // bu tutarın üstü ücretsiz teslimat
+    freeOver: 1500,        // bu tutar ve üstü ücretsiz teslimat
     minOrder: 0,
-    zones: [               // ilçe bazlı teslimat ücretleri (örnek değerler)
-      { id: "yenisehir", name: "Yenişehir", fee: 50 },
-      { id: "mezitli",   name: "Mezitli",   fee: 60 },
-      { id: "toroslar",  name: "Toroslar",  fee: 60 },
-      { id: "akdeniz",   name: "Akdeniz",   fee: 70 }
+    zones: [               // teslimat ücreti: tüm ilçelerde 150 TL (freeOver ve üstü ücretsiz)
+      { id: "yenisehir", name: "Yenişehir", fee: 150 },
+      { id: "mezitli",   name: "Mezitli",   fee: 150 },
+      { id: "toroslar",  name: "Toroslar",  fee: 150 },
+      { id: "akdeniz",   name: "Akdeniz",   fee: 150 }
     ]
   },
   lowStock: 5,

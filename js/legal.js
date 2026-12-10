@@ -27,7 +27,7 @@ window.PAGES={
 +'<h2>Teslimat bölgesi</h2><p>Teslimat yalnızca <b>Mersin il sınırları içinde</b> şu ilçelere yapılır: '+zones+'. Diğer bölgelere teslimat yapılamamaktadır.</p>'
 +'<h2>Teslimat süresi</h2><p>Siparişler aynı gün hazırlanıp kurye ile teslim edilir. Teslimat süresi <b>aynı gündür</b>. Süre; hava durumu, trafik, adres uzaklığı, sipariş yoğunluğu ve ürün hazırlama süresine göre değişebilir. Gecikme olması hâlinde sizi bilgilendiririz.</p>'
 +'<h2>Hizmet saatleri</h2><p>Siparişler '+ph(co.saat)+' saatleri arasında teslim edilir. Mesai dışında verilen siparişler ertesi gün ilk saatlerde hazırlanır veya seçtiğiniz zaman aralığında teslim edilir.</p>'
-+'<h2>Teslimat ücreti</h2><p>Teslimat ücreti adresinizin bulunduğu ilçeye göre hesaplanır ve ödeme adımında toplamda görürsünüz. '+C.delivery.freeOver+' ₺ ve üzeri siparişlerde teslimat ücretsizdir.</p><ul>'+z+'</ul><p><small>'+ph('Ücretler örnektir, kesinleşince güncellenecek')+'</small></p>'
++'<h2>Teslimat ücreti</h2><p>Mersin içi teslimat ücreti sabit '+C.delivery.zones[0].fee+' ₺\'dir ve ödeme adımında toplamda görürsünüz. '+C.delivery.freeOver+' ₺ ve üzeri siparişlerde teslimat ücretsizdir.</p><ul>'+z+'</ul><p><small>'+ph('Ücretler örnektir, kesinleşince güncellenecek')+'</small></p>'
 +'<h2>Teslimat sırasında</h2><ul><li>Lütfen adresi mahalle, sokak, bina ve daire numarasıyla eksiksiz yazın ve telefonunuza ulaşılabilir olun.</li><li>Alıcıya ulaşılamazsa kurye sizi arar; ulaşılamaması hâlinde sipariş geri getirilebilir ve yeniden teslimat ücrete tabi olabilir.</li><li>Teslim sırasında ürünleri kontrol edin; hasarlı ürün varsa kuryeye bildirin veya bize hemen yazın.</li><li>Balonlar şişirilmemiş olarak gönderilir; şişirilmiş balon talebi sipariş notunda belirtilmelidir.</li></ul>';}},
 
 "iade-ve-iptal":{title:"İade, İptal ve Cayma Hakkı",upd:UPD,html:function(){return ''
@@ -45,7 +45,7 @@ window.PAGES={
 "sss":{title:"Sık Sorulan Sorular",html:function(){return '<div class="faq">'
 +faqItem("Teslimat ne kadar sürer?","Mersin içinde siparişler aynı gün teslim edilir. Yoğunluk, trafik ve adres uzaklığına göre değişebilir.")
 +faqItem("Hangi bölgelere teslimat yapıyorsunuz?","Yalnızca Mersin: "+zones+".")
-+faqItem("Teslimat ücreti ne kadar?","İlçeye göre değişir ve ödeme adımında görürsünüz. "+C.delivery.freeOver+" ₺ ve üzeri siparişlerde ücretsizdir.")
++faqItem("Teslimat ücreti ne kadar?","Mersin içi teslimat ücreti "+C.delivery.zones[0].fee+" ₺\'dir ve ödeme adımında görürsünüz. "+C.delivery.freeOver+" ₺ ve üzeri siparişlerde ücretsizdir.")
 +faqItem("Balonlar şişirilmiş mi geliyor?","Hayır, balonlar şişirilmemiş olarak gönderilir. Şişirme talebinizi sipariş notuna yazabilirsiniz.")
 +faqItem("Nasıl ödeme yapabilirim?","Kredi veya banka kartıyla, 3D Secure güvenli ödeme sayfasında.")
 +faqItem("Siparişimi nasıl takip ederim?","Sipariş numaranızla Sipariş Takibi sayfasından durumu görebilirsiniz.")
