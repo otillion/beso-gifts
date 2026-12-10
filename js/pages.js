@@ -195,40 +195,49 @@ B.route(/^\/urun\/([\w-]+)$/, function(m){
   return {html:html,title:p.name,after:function(){ draw(); }};
 });
 
-/* ================= COLLECTIONS (ready sets by budget) ================= */
-var AGES=[["","Tümü"],["1 Yaş","1 Yaş"],["Çocuk","Çocuk"],["Yetişkin","Yetişkin"]];
+/* ================= COLLECTIONS (themed ready sets, 4 sizes) ================= */
+var GROUPS=["Tümü","Karakter","Kız","Erkek","Şık","1 Yaş"];
+var SIZES=[["mini","Mini"],["orta","Orta"],["buyuk","Büyük"],["mega","Mega"]];
+var GEN=["p094","p111","p106","p029","p028","p105","p034"];
 function setItems(s){
   var out=[]; (s.lines||[]).forEach(function(l){ var p=B.byId&&B.byId[l.p]; if(!p) p=(B.CAT.products||[]).filter(function(x){return x.id===l.p;})[0]; if(!p||!p.online) return; var v=B.variantOf(p,l.v); if(!v||v.stock<=0) return; var q=Math.min(l.q,v.stock); var im=(v.images&&v.images[0])||p.images[0]; out.push({p:p,v:v,q:q,img:im}); });
   return out;
 }
 B.route(/^\/paketler$/, function(){
-  var SETS=window.__SETS__||[], age="";
-  function card(s){
+  var SETS=window.__SETS__||[], grp="Tümü", themes=[], sel={};
+  SETS.forEach(function(s){ if(themes.indexOf(s.theme)<0) themes.push(s.theme); });
+  function bySize(t,sz){ return SETS.filter(function(s){return s.theme===t&&s.size===sz;})[0]; }
+  function cover(it){
+    var ims=[]; it.forEach(function(x){ if(ims.length<4&&GEN.indexOf(x.p.id)<0&&x.p.id!=="p145"&&!x.img.bg&&ims.indexOf(x.img.src)<0) ims.push(x.img.src); });
+    var bl=it.filter(function(x){return x.p.id==="p145";}); bl.forEach(function(x){ if(ims.length<4&&ims.indexOf(x.img.src)<0) ims.push(x.img.src); });
+    ims=ims.slice(0,4);
+    return '<div class="collage n'+ims.length+'">'+ims.map(function(src){return '<i><img src="'+src+'" alt="" loading="lazy"></i>';}).join("")+'</div>';
+  }
+  function card(t){
+    var sz=sel[t]||"orta", s=bySize(t,sz)||bySize(t,"mini"); if(!s) return "";
     var it=setItems(s); if(it.length<3) return "";
     var tot=it.reduce(function(a,x){return a+B.lineTotal(x.v.price,x.q);},0), n=it.reduce(function(a,x){return a+x.q;},0);
-    var ims=[]; it.forEach(function(x){ if(ims.length<3&&!x.img.bg&&ims.indexOf(x.img.src)<0) ims.push(x.img.src); });
-    return '<article class="set"><div class="stack" style="--c:'+s.bg+'">'+ims.map(function(src){return '<img src="'+src+'" alt="" loading="lazy">';}).join("")+'</div>'
-    +'<span class="pill">'+esc(s.age)+'</span><h3>'+esc(s.name)+'</h3><p>'+esc(s.blurb)+'</p>'
-    +'<div class="set-pr"><span class="price">'+money(tot)+'</span><small>'+n+' parça</small></div>'
-    +'<details><summary>Set içeriği ('+it.length+' ürün) '+icon("plus")+'</summary><ul class="set-items">'+it.map(function(x){ var o=x.v.o?Object.keys(x.v.o).map(function(k){return x.v.o[k];}).join(" · "):""; return '<li><img src="'+x.img.src+'" alt="" loading="lazy"><span><b>'+esc(x.p.name)+'</b>'+(o?'<small>'+esc(o)+'</small>':'')+'</span><em>× '+x.q+'</em></li>'; }).join("")+'</ul></details>'
+    return '<article class="set" data-t="'+t+'"><div class="cv" style="--c:'+s.bg+'">'+cover(it)+'</div>'
+    +'<h3>'+esc(s.name)+'</h3>'
+    +'<div class="szchips">'+SIZES.map(function(z){ var ok=!!bySize(t,z[0]); return ok?'<button type="button" data-sz="'+z[0]+'" class="'+(z[0]===s.size?"on":"")+'">'+z[1]+'</button>':""; }).join("")+'</div>'
+    +'<p>'+esc(s.blurb)+'</p>'
+    +'<div class="set-pr"><span class="price">'+money(tot)+'</span><small>'+n+' parça · ~'+s.guests+' kişilik</small></div>'
+    +'<details><summary>Set içeriği ('+it.length+' ürün) '+icon("plus")+'</summary><ul class="set-items">'+it.map(function(x){ var o=x.v.o?Object.keys(x.v.o).map(function(k){return x.v.o[k];}).join(" · "):(x.v.label||""); return '<li><img src="'+x.img.src+'" alt="" loading="lazy"><span><b>'+esc(x.p.name)+'</b>'+(o?'<small>'+esc(o)+'</small>':'')+'</span><em>× '+x.q+'</em></li>'; }).join("")+'</ul></details>'
     +'<button class="btn btn-pink btn-block" data-set="'+s.id+'">'+icon("bag")+' Tüm seti sepete ekle</button></article>';
   }
   function body(){
-    var tiers=[]; SETS.forEach(function(s){ if(tiers.indexOf(s.tier)<0) tiers.push(s.tier); }); tiers.sort(function(a,b){return a-b;});
-    return tiers.map(function(t){
-      var list=SETS.filter(function(s){return s.tier===t&&(!age||s.age===age);}); var cards=list.map(card).join(""); if(!cards) return "";
-      return '<section class="tier" id="b'+t+'"><div class="tier-h"><h2>≈ '+money(t)+'</h2><span>'+esc(list[0].tierName)+'</span></div><div class="set-grid">'+cards+'</div></section>';
-    }).join("")||'<div class="empty"><h3>Bu seçim için set yok</h3><a class="btn btn-pink mt-s" href="#/magaza">Tüm ürünler</a></div>';
+    var cards=themes.filter(function(t){ var s=bySize(t,"mini"); return s&&(grp==="Tümü"||s.group===grp); }).map(card).join("");
+    return cards?'<div class="set-grid">'+cards+'</div>':'<div class="empty"><h3>Bu seçim için set yok</h3><a class="btn btn-pink mt-s" href="#/magaza">Tüm ürünler</a></div>';
   }
-  var tiers=[]; SETS.forEach(function(s){ if(tiers.indexOf(s.tier)<0) tiers.push(s.tier); }); tiers.sort(function(a,b){return a-b;});
-  var html='<div class="wrap"><div class="shop-head"><div class="crumbs"><a href="#/">Ana Sayfa</a><span class="sep">/</span><span>Koleksiyonlar</span></div><h1>Hazır parti koleksiyonları</h1><p>Bütçenizi ve yaşı seçin; uyumlu renklerde hazırlanmış setin hepsini tek dokunuşla sepete ekleyin. Sepette dilediğiniz gibi değiştirebilirsiniz.</p></div>'
-  +'<div class="agechips" id="agechips">'+AGES.map(function(a){return '<button type="button" data-age="'+a[0]+'" class="'+(a[0]===""?"on":"")+'">'+a[1]+'</button>';}).join("")+'</div>'
-  +'<div class="budgets" id="budgets"><span>Bütçe:</span>'+tiers.map(function(t){return '<a href="#" data-b="'+t+'">'+money(t)+'</a>';}).join("")+'</div>'
+  var html='<div class="wrap"><div class="shop-head"><div class="crumbs"><a href="#/">Ana Sayfa</a><span class="sep">/</span><span>Koleksiyonlar</span></div><h1>Hazır parti koleksiyonları</h1><p>Her koleksiyon tek bir temadan oluşur. Boyutu seçin (Mini, Orta, Büyük, Mega), tek dokunuşla sepete ekleyin; sepette dilediğiniz gibi değiştirebilirsiniz.</p></div>'
+  +'<div class="agechips" id="agechips">'+GROUPS.map(function(g){return '<button type="button" data-g="'+g+'" class="'+(g==="Tümü"?"on":"")+'">'+g+'</button>';}).join("")+'</div>'
   +'<div id="sets">'+body()+'</div><div style="height:80px"></div></div>';
   return {html:html,title:"Hazır Parti Koleksiyonları",after:function(){
-    function bind(){ $$("[data-set]").forEach(function(b){ b.onclick=function(){ var s=SETS.filter(function(x){return x.id===b.dataset.set;})[0]; var it=setItems(s); it.forEach(function(x){ B.addToCart(x.p.id,x.v.id,x.q); }); B.toast("Set sepete eklendi ("+it.length+" ürün)"); setTimeout(ui.openDrawer,500); }; }); }
-    $$("[data-age]").forEach(function(b){ b.onclick=function(){ age=b.dataset.age; $$("[data-age]").forEach(function(x){x.classList.toggle("on",x===b);}); $("#sets").innerHTML=body(); bind(); }; });
-    $$("[data-b]").forEach(function(a){ a.onclick=function(e){ e.preventDefault(); var el=document.getElementById("b"+a.dataset.b); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }; });
+    function bind(){
+      $$("[data-set]").forEach(function(b){ b.onclick=function(){ var s=SETS.filter(function(x){return x.id===b.dataset.set;})[0]; var it=setItems(s); it.forEach(function(x){ B.addToCart(x.p.id,x.v.id,x.q); }); B.toast("Set sepete eklendi ("+it.length+" ürün)"); setTimeout(ui.openDrawer,500); }; });
+      $$("[data-sz]").forEach(function(b){ b.onclick=function(){ var art=b.closest(".set"), t=art.dataset.t; sel[t]=b.dataset.sz; var open=art.querySelector("details").open; var tmp=document.createElement("div"); tmp.innerHTML=card(t); var n=tmp.firstChild; if(open) n.querySelector("details").open=true; art.parentNode.replaceChild(n,art); bind(); }; });
+    }
+    $$("[data-g]").forEach(function(b){ b.onclick=function(){ grp=b.dataset.g; $$("[data-g]").forEach(function(x){x.classList.toggle("on",x===b);}); $("#sets").innerHTML=body(); bind(); }; });
     bind();
   }};
 });
