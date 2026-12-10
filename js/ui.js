@@ -21,6 +21,7 @@ function shell(){
   +'<div class="hdr-actions"><a class="hbtn track-l" href="#/siparis-takip">'+icon("box")+'<span>Sipariş Takip</span></a>'
   +'<button class="hbtn cart-btn" id="cartBtn" data-open-cart aria-label="Sepeti aç">'+icon("bag")+'<span class="lbl">Sepet</span><b class="cart-count" id="cartCount">0</b></button></div>'
   +'</div></div>'
+  +'<div class="catbar" aria-label="Kategoriler"><div class="wrap"><div class="cb-scroll"><a href="#/magaza">Tümü</a><a href="#/paketler" class="cb-hot">Koleksiyonlar</a>'+cats+'</div></div></div>'
   +'<nav class="nav" aria-label="Ana menü"><div class="wrap"><ul>'
   +'<li><a class="nl" href="#/">Ana Sayfa</a></li>'
   +'<li><a class="nl" href="#/magaza">Tüm Ürünler</a></li>'
@@ -39,11 +40,11 @@ function shell(){
   +'<div class="help"><div>'+icon("truck")+'<span>Teslimat bölgesi<small>Mersin: '+esc(zones)+'</small></span></div><div>'+icon("clock")+'<span>Çalışma saatleri<small>'+esc(C.company.saat)+'</small></span></div><div>'+icon("phone")+'<span>Bize ulaşın<small>'+esc(C.company.tel)+'</small></span></div></div>'
   +'<div class="ft-bot"><span>© '+new Date().getFullYear()+' '+esc(C.brand)+' — '+esc(C.company.unvan)+'. Tüm hakları saklıdır.</span><div class="cards-logos"><span>VISA</span><span>MASTERCARD</span><span>TROY</span><span>3D SECURE</span></div></div>'
   +'</div></footer>'
-  +'<nav class="bnav" id="bnav" aria-label="Alt menü"><a href="#/" data-b="/">'+icon("home")+'<span>Ana Sayfa</span></a><a href="#/magaza" data-b="/magaza">'+icon("grid")+'<span>Ürünler</span></a><a href="#/magaza" id="bSearch">'+icon("search")+'<span>Ara</span></a><button type="button" data-open-cart aria-label="Sepeti aç">'+icon("bag")+'<span>Sepet</span><b class="cart-count" id="cartCount2">0</b></button></nav>'
+  +'<nav class="bnav" id="bnav" aria-label="Alt menü"><a href="#/" data-b="/">'+icon("home")+'<span>Ana Sayfa</span></a><button type="button" id="bCats" aria-label="Kategoriler">'+icon("grid")+'<span>Kategoriler</span></button><a href="#/paketler" data-b="/paketler">'+icon("gift")+'<span>Koleksiyon</span></a><a href="#/magaza" id="bSearch">'+icon("search")+'<span>Ara</span></a><button type="button" data-open-cart aria-label="Sepeti aç">'+icon("bag")+'<span>Sepet</span><b class="cart-count" id="cartCount2">0</b></button></nav>'
   +'<div class="scrim" id="scrim"></div>'
   +'<aside class="drawer" id="drawer" aria-label="Sepet" aria-hidden="true"></aside>'
   +'<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>'
-  +'<div class="mnav" id="mnav"><div class="mnav-top"><img src="img/logo.webp" height="58" alt="" style="border-radius:16px"><button class="xbtn" id="mclose" aria-label="Kapat">'+icon("x")+'</button></div><a href="#/">Ana Sayfa</a><a href="#/magaza">Tüm Ürünler</a><a href="#/paketler">Koleksiyonlar</a><a href="#/siparis-takip">Sipariş Takibi</a><h4>Kategoriler</h4>'+mcats+'<h4>Parti Temaları</h4>'+mthemes+'<h4>Bilgi</h4><a href="#/sayfa/teslimat">Teslimat</a><a href="#/sayfa/iade-ve-iptal">İade ve iptal</a><a href="#/sayfa/iletisim">İletişim</a></div>'
+  +'<div class="mnav" id="mnav"><div class="mnav-top"><img src="img/logo.webp" height="72" alt="'+esc(C.brand)+'"><button class="xbtn" id="mclose" aria-label="Kapat">'+icon("x")+'</button></div><a href="#/">Ana Sayfa</a><a href="#/magaza">Tüm Ürünler</a><a href="#/paketler">Koleksiyonlar</a><a href="#/siparis-takip">Sipariş Takibi</a><h4>Kategoriler</h4>'+mcats+'<h4>Parti Temaları</h4>'+mthemes+'<h4>Bilgi</h4><a href="#/sayfa/teslimat">Teslimat</a><a href="#/sayfa/iade-ve-iptal">İade ve iptal</a><a href="#/sayfa/iletisim">İletişim</a></div>'
   +'<div class="toasts" id="toasts" aria-live="polite"></div><canvas id="confetti"></canvas>';
   document.body.insertAdjacentHTML("afterbegin", html);
 }
@@ -197,6 +198,7 @@ function bind(){
   document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ closeDrawer(); $("#mnav").classList.remove("open"); } });
   $("#bSearch").onclick=function(e){ e.preventDefault(); window.scrollTo({top:0,behavior:"smooth"}); setTimeout(function(){ $("#q").focus(); },350); };
   $("#burger").onclick=function(){ $("#mnav").classList.add("open"); };
+  $("#bCats").onclick=function(){ $("#mnav").classList.add("open"); };
   $("#mclose").onclick=function(){ $("#mnav").classList.remove("open"); };
   $("#searchForm").onsubmit=function(e){ e.preventDefault(); var v=$("#q").value.trim(); B.go("/magaza", v?{q:v}:{}); $("#q").blur(); };
   window.addEventListener("scroll", function(){ $("#hdr").classList.toggle("scrolled", scrollY>8); }, {passive:true});
