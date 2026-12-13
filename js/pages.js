@@ -99,16 +99,25 @@ B.route(/^\/$/, function(){
     return '<a class="coll rv" style="--d:'+(i%3)*.07+'s" href="#/paketler"><div class="cv" style="--c:'+x.bg+'"><div class="collage n'+ims.length+'">'+ims.map(function(src){return '<i><img src="'+src+'" alt="" loading="lazy"></i>';}).join("")+'</div></div><h3>'+esc(x.themeName)+'</h3><p><b>'+money(tot)+'</b> · ~'+x.guests+' kişilik</p></a>';
   }).join("");
   var html=''
-  +'<section class="hero2"><div class="wrap hero2-in"><div class="hcol hl">'+heroL+'</div><div class="hmid">'
+  +'<section class="hero"><div class="wrap hero-grid"><div>'
   +'<span class="eyebrow">Mersin\'in parti malzemeleri mağazası</span>'
-  +'<h1>Sipariş verin, parti <em>kapınızda!</em></h1>'
-  +'<p class="lead">Balon, tabak, mum ve konfeti — <b>40 dakika ile 2 saat arasında</b> kapınızda.</p>'
+  +'<h1><span class="w"><i style="--i:0">Her kutlama,</i></span> <span class="w"><i style="--i:1"><em>balonlarla<svg viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M3 14C60 4 120 4 180 9s90 4 117-3"/></svg></em></i></span> <span class="w"><i style="--i:2">daha güzel.</i></span></h1>'
+  +'<p class="lead">Balon, tabak, mum ve konfeti… Seçin, sepete atın, kartla güvenle ödeyin. Mersin içinde bölgeye göre 40 dakika ile 2 saat arasında kapınıza getirelim.</p>'
   +'<div class="hero-cta"><a class="btn btn-pink btn-lg" href="#/magaza">Alışverişe başla '+icon("arrow")+'</a><a class="btn btn-line btn-lg" href="#/paketler">Hazır koleksiyonlar</a></div>'
-  +'</div><div class="hcol hr">'+heroR+'</div></div></section>'
-  +'<section class="sec"><div class="wrap">'+secHead("Kategoriler","Ne arıyorsunuz?","",["#/magaza","Tüm ürünler"])+'<div class="cat-row">'+cats+'</div></div></section>'
-  +'<section class="sec sec-soft"><div class="wrap">'+secHead("Öne çıkanlar","Sepete atmaya hazır","",["#/magaza","Hepsini gör"])+'<div class="grid">'+picks.map(ui.card).join("")+'</div></div></section>'
+  +'<div class="hero-points"><span>'+icon("bolt")+'40 dk–2 saatte teslimat</span><span>'+icon("shield")+'Güvenli kart ödemesi</span><span>'+icon("gift")+'Kolay sipariş</span></div></div>'
+  +'<div class="hero-art" aria-hidden="true"><div class="halo"></div>'+heroScene()
+  +'</div></div></section>'
+  +'<div class="marquee" aria-hidden="true"><div class="track">'+mqh+'</div></div>'
+  +'<section class="sec"><div class="wrap">'+secHead("Kategoriler","Ne arıyorsunuz?","Tüm parti malzemeleri tek yerde.",["#/magaza","Tüm ürünler"])+'<div class="cat-row">'+cats+'</div></div></section>'
+  +'<section class="sec sec-soft"><div class="wrap">'+secHead("Öne çıkanlar","Sepete atmaya hazır","Sık tercih edilen ürünlerden bir seçki.",["#/magaza","Hepsini gör"])+'<div class="grid">'+picks.map(ui.card).join("")+'</div></div></section>'
   +(colls?'<section class="sec"><div class="wrap">'+secHead("Hazır koleksiyonlar","Tek dokunuşla tüm parti","Tema seçin, boyutu seçin, tüm set sepete eklensin.",["#/paketler","Tüm koleksiyonlar"])+'<div class="colls">'+colls+'</div></div></section>':'')
-  +'<section class="sec sec-soft"><div class="wrap"><div class="trust rv"><div>'+icon("truck")+'<span><b>40 dk–2 saatte teslimat</b><p>Mersin içi, bölgeye göre</p></span></div><div>'+icon("shield")+'<span><b>Güvenli ödeme</b><p>3D Secure ile kart ödemesi</p></span></div><div>'+icon("box")+'<span><b>Özenli paketleme</b><p>Balonlar hasarsız ulaşır</p></span></div><div>'+icon("chat")+'<span><b>Destek</b><p>Siparişiniz için yanınızdayız</p></span></div></div></div></section>';
+  +'<section class="sec"><div class="wrap">'+secHead("Nasıl çalışır?","3 adımda kapınızda","Hiç zorlanmadan, birkaç dokunuşla.")
+  +'<div class="how"><div class="step rv"><span class="n">1</span><div class="ic">'+icon("gift")+'</div><h3>Ürünleri seçin</h3><p>Balon, tabak, mum, konfeti… Beğendiklerinizi sepete atın.</p></div><div class="step rv" style="--d:.1s"><span class="n">2</span><div class="ic">'+icon("card")+'</div><h3>Kartla ödeyin</h3><p>Adresinizi yazın, güvenli ödeme sayfasında kartınızla ödeyin.</p></div><div class="step rv" style="--d:.2s"><span class="n">3</span><div class="ic">'+icon("truck")+'</div><h3>Kapınızda</h3><p>Siparişiniz hazırlanıp motokuryeyle Mersin içinde 1–2 saat içinde size ulaşır.</p></div></div>'
+  +'<div class="route rv"><svg viewBox="0 0 1180 80" preserveAspectRatio="none"><path d="M0,40 C200,0 340,80 560,40 S 900,0 1180,40"/></svg>'+scooter+'</div></div></section>'
+  +'<section class="sec sec-soft"><div class="wrap">'+secHead("Parti temaları","Her kutlamaya uygun","Temayı seçin, uyumlu ürünler karşınıza gelsin.")+'<div class="themes">'+themes+'</div></div></section>'
+  +(function(){ var r=ui.reviews().slice(0,6); return r.length?'<section class="sec"><div class="wrap">'+secHead("Yorumlar","Müşterilerimiz ne diyor")+ui.revHtml(r)+'</div></section>':''; })()
+  +'<section class="sec"><div class="wrap"><div class="trust rv"><div>'+icon("truck")+'<span><b>40 dk–2 saatte teslimat</b><p>Mersin içi, bölgeye göre 1–2 saat içinde kapınızda</p></span></div><div>'+icon("shield")+'<span><b>Güvenli ödeme</b><p>3D Secure ile kart ödemesi</p></span></div><div>'+icon("box")+'<span><b>Özenli paketleme</b><p>Balonlar şişmeden/hasarsız ulaşır</p></span></div><div>'+icon("chat")+'<span><b>Destek</b><p>Siparişiniz için yanınızdayız</p></span></div></div></div></section>'
+  +'<section class="sec" style="padding-top:0"><div class="wrap"><div class="ring rv"><div><h2>Parti hazırlığı bu kadar kolay.</h2><p>Hazır koleksiyonlarla tek dokunuşta bütün parti malzemelerinizi sepete ekleyin.</p><a class="btn btn-white btn-lg" href="#/paketler">Koleksiyonlara göz at '+icon("arrow")+'</a></div><div class="art">'+(pf?'<div class="disc float"><img src="'+pf.images[0].src+'" alt=""></div>':'')+'</div></div></div></section>';
   return {html:html,title:"Balon & Parti Malzemeleri · Mersin 40 dk–2 saatte Teslimat"};
 });
 
