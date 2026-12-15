@@ -66,12 +66,13 @@ td input{padding:6px 8px;width:90px}.bar{display:flex;align-items:flex-end;gap:3
 .tg{position:fixed;bottom:26px;left:50%;background:#17121A;color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;z-index:99;animation:toast 1.8s both}
 .sw{display:inline-flex;align-items:center;gap:8px;font-weight:700}.sw input{width:26px;height:26px;accent-color:var(--pink)}
 #rc{display:none}@media print{body>*{display:none!important}#rc{display:block!important;font-size:13px;padding:8px;color:#000;background:#fff;max-width:300px}#rc table{font-size:12px}}
+.sfl{position:fixed;bottom:84px;left:0;right:0;margin:0 auto;width:min(540px,94vw);background:#fff;border:2px solid var(--pink);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.25);padding:12px;display:flex;gap:12px;align-items:center;z-index:99}.sfl img{width:78px;height:78px;object-fit:cover;border-radius:14px}.sfl b{font-size:1.1rem}.sfl .sp2{font-weight:900;font-size:1.45rem;color:var(--pink)}.bcb{padding:3px 10px;font-size:.8rem;margin-top:4px}
 </style></head><body>
 <div id="app"></div><div id="rc"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="../data/catalog.js"></script><script src="../data/inventory.js"></script><script src="../data/sets.js"></script><script src="../data/ar.js"></script><script src="../data/en.js?v=29"></script><script src="../data/sysi18n.js?v=29"></script><script>window.POS_MODE="owner"</script><script src="config.js"></script>
+<script src="../data/catalog.js"></script><script src="../data/inventory.js"></script><script src="../data/sets.js"></script><script src="../data/ar.js"></script><script src="../data/en.js?v=29"></script><script src="../data/sysi18n.js?v=30"></script><script>window.POS_MODE="owner"</script><script src="config.js"></script>
 <script>
 var MODE=window.POS_MODE||'shop',P=MODE+'_',IS_OWN=MODE==='owner';
 /* ===== helpers ===== */
@@ -221,7 +222,7 @@ function cartTotal(){var t=ST.cart.reduce(function(a,l){return a+l.price*l.qty},
 function vKasa(m){
   var cats=[["","الكل"]].concat(CAT.categories.map(function(c){return[c.id,c.name]}));
   var q=tl(ST.q.trim());var list=ITEMS.filter(function(i){return(!ST.cat||i.cat===ST.cat)&&(!q||i.hay.indexOf(q)>-1)});var allN=list.length;list=list.slice(0,ST.lim.kasa);
-  m.innerHTML='<div class="pos"><div><div class="card"><div class="row"><input class="g" id="sq" placeholder="🔍 ابحث باسم المنتج أو الكود..." value="'+esc(ST.q)+'"><button id="qk">➕ بند سريع</button></div><div class="chips">'+cats.map(function(c){return '<button data-c="'+c[0]+'" class="'+(ST.cat===c[0]?"on":"")+'">'+esc(c[1])+'</button>'}).join("")+'</div>'+
+  m.innerHTML='<div class="pos"><div><div class="card"><div class="row"><input class="g" id="sq" placeholder="🔍 ابحث باسم المنتج أو الكود..." value="'+esc(ST.q)+'"><button id="qk">➕ بند سريع</button><button class="ln" id="qcam" title="مسح بالكاميرا">📷</button></div><div class="chips">'+cats.map(function(c){return '<button data-c="'+c[0]+'" class="'+(ST.cat===c[0]?"on":"")+'">'+esc(c[1])+'</button>'}).join("")+'</div>'+
    '<div class="grid">'+list.map(function(i){var s=qty(i.vid);return '<div class="it '+(s<=0?"out":s<=3?"low":"")+'" data-v="'+i.vid+'"><span class="s">'+s+'</span><img loading="lazy" src="'+i.img+'" alt=""><div class="n">'+esc(i.name)+'</div><div class="p">'+money(ST.ch==="site"?i.site:shopPrice(i.vid))+'</div></div>'}).join("")+'</div>'+(allN>list.length?'<button class="ln" id="more" style="width:100%;margin-top:12px">عرض المزيد ('+(allN-list.length)+' منتج)</button>':"")+'</div></div>'+
    '<div><div class="card" style="position:sticky;top:130px">'+(IS_OWN?'<p class="note">طلب وصل من الموقع وتم دفعه: اختر المنتجات واضغط «تم الدفع» — يُخصم من المخزون المشترك بسعر الموقع.</p>':"")+
    '<div id="cl">'+(ST.cart.length?ST.cart.map(function(l,ix){return '<div class="line"><div><b style="font-size:.95rem">'+esc(l.custom?l.name:BY[l.vid].name)+'</b><div class="note">'+(l.custom?'بند سريع (بدون مخزون)':'متوفر: '+qty(l.vid))+' · '+l.qty+' × '+l.price+' = <b>'+money(l.qty*l.price)+'</b></div></div><div class="q"><button class="ln" data-m="'+ix+'">−</button><b>'+l.qty+'</b><button class="ln" data-p="'+ix+'">+</button></div><input class="pr" type="number" inputmode="decimal" data-pr="'+ix+'" value="'+l.price+'"></div>'}).join(""):'<p class="note" style="text-align:center;padding:20px">اضغط على المنتج لإضافته</p>')+'</div>'+
@@ -229,6 +230,7 @@ function vKasa(m){
    '<div class="row" style="margin-bottom:10px">'+[["cash","💵 نقداً"],["card","💳 بطاقة"],["iyz","iyzico"]].map(function(p){return '<button class="sm '+(ST.pay===p[0]?"":"ln")+'" data-pay="'+p[0]+'">'+p[1]+'</button>'}).join("")+'</div>'+
    '<input id="nt" placeholder="ملاحظة (اسم الزبون / رقم الطلب)" value="'+esc(ST.note)+'"><div class="row" style="margin-top:12px"><span class="g">المجموع</span><span class="tot">'+money(cartTotal())+'</span></div>'+
    '<div class="row" style="margin-top:10px"><button class="ok g" id="done" '+(ST.cart.length?"":"disabled")+'>✔ تم الدفع</button><button class="ln" id="clr">إفراغ</button></div></div>'+recentPanel()+'</div></div>';
+  $("#qcam").onclick=camScan;
   $("#qk").onclick=function(){var n=prompt("اسم البند (مثلاً: بالون مخصص)");if(!n)return;var pr=Number(prompt("السعر ₺"));if(!pr)return;ST.cart.push({vid:null,name:n,qty:1,price:pr,custom:true});render()};
   var mo=$("#more");if(mo)mo.onclick=function(){ST.lim.kasa+=72;vKasa(m)};
   var sq=$("#sq");sq.oninput=function(){ST.q=sq.value;var p=sq.selectionStart;vKasa(m);var n=$("#sq");n.focus();n.setSelectionRange(p,p)};
@@ -245,7 +247,7 @@ function vKasa(m){
     if(!ST.cart.length)return;ST.note=$("#nt").value;var gross=ST.cart.reduce(function(a,l){return a+l.price*l.qty},0),total=cartTotal();
     var sale={id:uid(),t:Date.now(),ch:ST.ch,pay:ST.pay,disc:Number(ST.disc)||0,note:ST.note,total:total,cost:0,lines:ST.cart.map(function(l){return{vid:l.custom?null:l.vid,name:l.custom?l.name:(BY[l.vid].tr||BY[l.vid].name),qty:l.qty,price:l.price,cost:l.custom?0:costOf(l.vid)}})};
     sale.cost=sale.lines.reduce(function(a,l){return a+l.cost*l.qty},0);
-    commitSale(sale).then(function(){ST.cart=[];ST.disc=0;ST.note="";render();if(confirm("تم ✔ "+money(total)+"\nطباعة الفاتورة؟"))printSale(sale)}).catch(function(e){alert("فشل الحفظ: "+e.message)});
+    commitSale(sale).then(function(){ST.cart=[];ST.disc=0;ST.note="";render();if(OPT().autoprint||confirm("تم ✔ "+money(total)+"\nطباعة الفاتورة؟"))printSale(sale)}).catch(function(e){alert("فشل الحفظ: "+e.message)});
   };
 }
 
@@ -262,7 +264,7 @@ function vStok(m){
   rows.forEach(function(i){
     if(!sc&&ST.sf!=="asc"&&i.cat!==last){last=i.cat;h+='<tr class="gh"><td colspan="5">'+esc(catName[i.cat]||i.cat)+'</td></tr>'}
     var s=qty(i.vid),c=costOf(i.vid),p=IS_OWN?i.site:shopPrice(i.vid),mg=(c>0&&p>0)?Math.round((p-c)/p*100):null;
-    h+='<tr'+(s<=3?' class="lw"':'')+'><td><div class="pn"><img class="th" loading="lazy" src="'+i.img+'" alt="" data-zi="'+i.vid+'"><div><b>'+esc(i.name)+'</b><div class="note">'+(i.tr!==i.name?esc(i.tr)+' · ':'')+esc(i.sku)+'</div></div></div></td>'
+    h+='<tr'+(s<=3?' class="lw"':'')+'><td><div class="pn"><img class="th" loading="lazy" src="'+i.img+'" alt="" data-zi="'+i.vid+'"><div><b>'+esc(i.name)+'</b><div class="note">'+(i.tr!==i.name?esc(i.tr)+' · ':'')+esc(i.sku)+'</div>'+bcBtn(i.vid)+'</div></div></td>'
      +'<td data-l="الكمية"><div class="qc"><button class="qb" data-m="'+i.vid+'">−</button><input type="number" inputmode="numeric" data-q="'+i.vid+'" value="'+s+'"><button class="qb" data-p="'+i.vid+'">+</button></div></td>'
      +'<td data-l="رأس المال ₺"><input type="number" inputmode="decimal" step="0.01" data-c="'+i.vid+'" value="'+(c||"")+'" placeholder="0"></td>'
      +'<td data-l="سعر البيع ₺">'+(IS_OWN?'<input type="number" inputmode="decimal" step="0.01" data-sp="'+i.vid+'" value="'+(p||"")+'">':'<input type="number" inputmode="decimal" step="0.01" data-s="'+i.vid+'" placeholder="'+i.site+'" value="'+(S.items[i.vid]&&S.items[i.vid].shop!=null?S.items[i.vid].shop:"")+'">')+'</td>'
@@ -283,6 +285,7 @@ function vStok(m){
   $("#stcsv").onclick=function(){var r=[["name_ar","name_tr","sku","category","qty","cost","price"]];ITEMS.forEach(function(i){r.push([i.name,i.tr,i.sku,catName[i.cat]||i.cat,qty(i.vid),costOf(i.vid),IS_OWN?i.site:shopPrice(i.vid)])});var b=new Blob(["\ufeff"+r.map(function(x){return x.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="stock-"+(IS_OWN?"site":"shop")+".csv";a.click()};
   m.querySelectorAll("[data-sc]").forEach(function(b){b.onclick=function(){ST.sc=b.dataset.sc;ST.lim.stok=100;vStok(m)}});
   function bump(vid,d){var v=Math.max(0,(qty(vid)||0)+d);setStock(vid,v);var inp=m.querySelector('[data-q="'+vid+'"]');if(inp)inp.value=v;var tr=inp&&inp.closest("tr");if(tr)tr.classList.toggle("lw",v<=3)}
+  m.querySelectorAll("[data-bc]").forEach(function(b){b.onclick=function(){linkModal(null,b.dataset.bc)}});
   m.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){bump(b.dataset.m,-1)}});
   m.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){bump(b.dataset.p,1)}});
   m.querySelectorAll("[data-q]").forEach(function(i){i.onchange=function(){setStock(i.dataset.q,Number(i.value)||0)}});
@@ -343,7 +346,7 @@ function vFat(m){
   m.querySelectorAll("[data-pr]").forEach(function(b){b.onclick=function(){printSale(S.sales.filter(function(s){return s.id===b.dataset.pr})[0])}});
   m.querySelectorAll("[data-vd]").forEach(function(b){b.onclick=function(){if(confirm("إلغاء الفاتورة وإرجاع البضاعة للمخزون؟"))voidSale(S.sales.filter(function(s){return s.id===b.dataset.vd})[0]).then(render)}});
 }
-function printSale(s){var M=S.meta;$("#rc").innerHTML='<div style="text-align:center"><b style="font-size:16px">Parti Yolda</b><br>'+esc(M.firm||"")+'<br>'+esc(M.addr||"")+'<br>'+(M.vkn?"VKN: "+esc(M.vkn)+"<br>":"")+(M.tel?esc(M.tel)+"<br>":"")+new Date(s.t).toLocaleString("tr-TR")+'<br>Fiş No: '+s.id.toUpperCase()+'</div><hr><table>'+s.lines.map(function(l){return '<tr><td>'+esc(l.name)+'<br>'+l.qty+' x '+l.price+'</td><td style="text-align:right">'+(l.qty*l.price).toFixed(2)+'</td></tr>'}).join("")+'</table><hr>'+(s.disc?'İndirim: -'+s.disc.toFixed(2)+'<br>':"")+'<b>TOPLAM: '+s.total.toFixed(2)+' ₺</b><br>Ödeme: '+({cash:"Nakit",card:"Kart",iyz:"iyzico"}[s.pay]||s.pay)+(s.ch==="site"?"<br>(Web sitesi siparişi)":"")+'<p style="text-align:center">Teşekkürler!</p>';setTimeout(function(){window.print()},100)}
+function printSale(s){var M=S.meta;$("#rc").innerHTML='<div style="text-align:center"><b style="font-size:16px">Parti Yolda</b><br>'+esc(M.firm||"")+'<br>'+esc(M.addr||"")+'<br>'+(M.vkn?"VKN: "+esc(M.vkn)+"<br>":"")+(M.tel?esc(M.tel)+"<br>":"")+new Date(s.t).toLocaleString("tr-TR")+'<br>Fiş No: '+s.id.toUpperCase()+'</div><hr><table>'+s.lines.map(function(l){return '<tr><td>'+esc(l.name)+'<br>'+l.qty+' x '+l.price+'</td><td style="text-align:right">'+(l.qty*l.price).toFixed(2)+'</td></tr>'}).join("")+'</table><hr>'+(s.disc?'İndirim: -'+s.disc.toFixed(2)+'<br>':"")+'<b>TOPLAM: '+s.total.toFixed(2)+' ₺</b><br>Ödeme: '+({cash:"Nakit",card:"Kart",iyz:"iyzico"}[s.pay]||s.pay)+(s.ch==="site"?"<br>(Web sitesi siparişi)":"")+'<p style="text-align:center">Teşekkürler!</p>';$("#rc").style.maxWidth=(OPT().w==58?"220px":"300px");setTimeout(function(){window.print()},100)}
 
 /* ===== expenses & capital (owner) ===== */
 function vGider(m){
@@ -363,11 +366,60 @@ function vAyar(m){var M=S.meta;
   m.innerHTML='<div class="card"><b>معلومات الفاتورة والمال</b><div class="row" style="margin-top:8px"><input class="g" id="m1" placeholder="الاسم التجاري" value="'+esc(M.firm)+'"><input class="g" id="m2" placeholder="الرقم الضريبي" value="'+esc(M.vkn)+'"></div><div class="row" style="margin-top:8px"><input class="g" id="m3" placeholder="العنوان" value="'+esc(M.addr)+'"><input class="g" id="m4" placeholder="الهاتف" value="'+esc(M.tel)+'"></div>'+(IS_OWN?'<div class="row" style="margin-top:8px"><span>رأس المال الأولي ₺</span><input id="m5" type="number" value="'+(M.capital||"")+'" style="width:160px"></div>':"")+'</div>'+
    '<div class="card"><b>الرموز السرية</b><div class="row" style="margin-top:8px"><input id="'+(IS_OWN?"p2":"p1")+'" placeholder="الرمز السري" value="'+esc(IS_OWN?M.pinOwner:M.pinShop)+'" style="width:200px"></div></div>'+
    '<div class="card"><b>الربط بالسحابة (Firebase)</b><p class="note">حالياً: '+(S.cloud?"متصل ✔":"غير مربوط — وضع تجريبي")+'. الصق إعدادات مشروع Firebase هنا (JSON) ثم احفظ.</p><textarea id="fb" rows="5" dir="ltr" placeholder=\'{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}\'>'+esc(FB?JSON.stringify(FB):"")+'</textarea><div class="row" style="margin-top:8px"><button id="fbs">حفظ الإعدادات وإعادة التحميل</button>'+(S.cloud?'<button class="ln" id="fbi">رفع كميات الكتالوج للسحابة (مرة واحدة)</button>':"")+'</div></div>'+
+   '<div class="card"><b>📷 الباركود والطباعة</b><br><label class="sw" style="margin-top:10px"><input type="checkbox" id="o1"'+(OPT().beep?' checked':'')+'> صوت عند المسح</label><br><label class="sw" style="margin-top:8px"><input type="checkbox" id="o2"'+(OPT().autoprint?' checked':'')+'> طباعة الفاتورة تلقائياً بعد الدفع</label><div class="row" style="margin-top:10px"><span class="g">عند مسح باركود في شاشة البيع</span><select id="o3"><option value="add"'+(OPT().mode==="add"?' selected':'')+'>أضف للفاتورة مباشرة</option><option value="show"'+(OPT().mode==="show"?' selected':'')+'>اعرض التفاصيل فقط</option></select></div><div class="row" style="margin-top:10px"><span class="g">عرض ورق الطابعة</span><select id="o4"><option value="80"'+(OPT().w==80?' selected':'')+'>80 مم</option><option value="58"'+(OPT().w==58?' selected':'')+'>58 مم</option></select></div><input id="otest" dir="ltr" placeholder="جرّب الماسح هنا: امسح أي باركود" style="margin-top:12px"><p class="note" id="otr"></p><b>الباركودات المربوطة ('+Object.keys(BC()).length+')</b>'+Object.keys(BC()).map(function(c){var it=BY[BC()[c]];return '<div class="row" style="margin:4px 0"><b dir="ltr">'+esc(c)+'</b><span class="g note">'+esc(it?it.name:"—")+'</span><button class="ln bcb" data-bx="'+esc(c)+'">حذف</button></div>'}).join("")+'</div>'+
    '<button id="sv" class="ok">💾 حفظ</button>';
   $("#sv").onclick=function(){M.firm=$("#m1").value;M.vkn=$("#m2").value;M.addr=$("#m3").value;M.tel=$("#m4").value;if(IS_OWN)M.capital=Number($("#m5").value)||0;if(IS_OWN)M.pinOwner=$("#p2").value||"2222";else M.pinShop=$("#p1").value||"1111";saveMeta();alert("تم الحفظ")};
+  [["o1","beep",1],["o2","autoprint",1],["o3","mode",0],["o4","w",0]].forEach(function(a){var e=$("#"+a[0]);e.onchange=function(){OPT()[a[1]]=a[2]?e.checked:(a[1]==="w"?Number(e.value):e.value);saveMeta();toast("تم")}});
+  m.querySelectorAll("[data-bx]").forEach(function(b){b.onclick=function(){delete BC()[b.dataset.bx];saveMeta();render()}});
   $("#fbs").onclick=function(){var t=$("#fb").value.trim();try{LS.s(P+"fb",t?JSON.parse(t):null);location.reload()}catch(e){alert("JSON غير صحيح")}};
   if($("#fbi"))$("#fbi").onclick=function(){if(confirm("سيكتب كميات الكتالوج الحالية للمنتجات التي ليس لها كمية بعد. متابعة؟"))initCloudStock().then(function(){alert("تم")})};
 }
+
+/* ===== barcode ===== */
+function BC(){if(!S.meta.bc)S.meta.bc={};return S.meta.bc}
+function OPT(){if(!S.meta.opt)S.meta.opt={};var o=S.meta.opt;if(o.beep==null)o.beep=true;if(!o.mode)o.mode="add";if(o.autoprint==null)o.autoprint=false;if(!o.w)o.w=80;return o}
+function beep(ok){if(!OPT().beep)return;try{var a=window.__ac||(window.__ac=new(window.AudioContext||window.webkitAudioContext)()),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?1400:300;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+(ok?.09:.35))}catch(e){}}
+function findBC(code){code=String(code).trim();var v=BC()[code];if(v&&BY[v])return v;var lc=code.toLowerCase(),r=ITEMS.filter(function(i){return String(i.sku).toLowerCase()===lc})[0];return r?r.vid:null}
+function codesOf(vid){var b=BC();return Object.keys(b).filter(function(c){return b[c]===vid})}
+function bcBtn(vid){var c=codesOf(vid);return '<button class="ln bcb" data-bc="'+vid+'">'+(c.length?'🔗 '+esc(c[0])+(c.length>1?' +'+(c.length-1):''):'➕ باركود')+'</button>'}
+function cartAdd(v){var ex=ST.cart.filter(function(l){return l.vid===v})[0];if(ex)ex.qty++;else ST.cart.push({vid:v,qty:1,price:ST.ch==="site"?BY[v].site:shopPrice(v)})}
+var LINKCB=null;
+function scanFlash(i,added){var o=document.getElementById("sfl");if(o)o.remove();o=document.createElement("div");o.id="sfl";o.className="sfl";var s=qty(i.vid),c=costOf(i.vid),p=ST.ch==="site"?i.site:shopPrice(i.vid);
+ o.innerHTML='<img src="'+i.img+'" alt=""><div style="flex:1"><b>'+esc(i.name)+'</b><div class="note">'+(added?'✔ أضيف للفاتورة':'تفاصيل المنتج')+' · متوفر: <b>'+s+'</b>'+(c>0?' · رأس المال: '+money(c):'')+'</div><div class="sp2">'+money(p)+'</div></div>'+((!added&&!IS_OWN&&ST.role)?'<button data-fa="1">➕ للفاتورة</button>':'');
+ document.body.appendChild(o);var fa=o.querySelector("[data-fa]");if(fa)fa.onclick=function(){cartAdd(i.vid);ST.tab="kasa";o.remove();render()};setTimeout(function(){if(o.parentNode)o.remove()},4500)}
+function handleScan(code){code=String(code).trim();if(!code||!ST.role)return;if(LINKCB){LINKCB(code);return}
+ var v=findBC(code);if(!v){beep(false);linkModal(code,null);return}
+ beep(true);var i=BY[v];
+ if(ST.tab==="kasa"&&OPT().mode==="add"){cartAdd(v);render();scanFlash(i,true)}
+ else if(ST.tab==="stok"){ST.sq=i.sku||i.name;ST.sc="";ST.sf="";ST.lim.stok=100;render();scanFlash(i,false)}
+ else scanFlash(i,false)}
+function linkModal(code,vid){var ov=document.createElement("div");ov.className="ov";
+ function close(){LINKCB=null;ov.remove()}
+ function link(c,v){c=String(c).trim();if(!c)return;var ex=BC()[c];if(ex&&ex!==v&&BY[ex]&&!confirm("هذا الباركود مربوط بـ «"+BY[ex].name+"». استبداله؟"))return;BC()[c]=v;saveMeta();beep(true);toast("تم ربط الباركود");close();if(!vid&&ST.tab==="kasa"&&OPT().mode==="add")cartAdd(v);render()}
+ if(vid){var it=BY[vid];LINKCB=function(c){link(c,vid)};
+  ov.innerHTML='<div class="sh"><h3>ربط باركود بالمنتج</h3><p><b>'+esc(it.name)+'</b></p><div id="lk">'+codesOf(vid).map(function(c){return '<div class="row" style="margin:4px 0"><b dir="ltr" class="g">'+esc(c)+'</b><button class="ln bcb" data-bd="'+esc(c)+'">حذف</button></div>'}).join("")+'</div><p class="note">امسح الباركود بالجهاز الآن، أو اكتبه ثم احفظ:</p><div class="row"><input id="lc" class="g" dir="ltr" inputmode="numeric" placeholder="الباركود"><button id="ls">حفظ</button></div><button class="ln" id="lx" style="margin-top:12px;width:100%">إغلاق</button></div>';
+  document.body.appendChild(ov);var lc=ov.querySelector("#lc");lc.focus();
+  ov.querySelector("#ls").onclick=function(){link(lc.value,vid)};lc.onkeydown=function(e){if(e.key==="Enter"&&lc.value.length<3)link(lc.value,vid)};
+  ov.querySelectorAll("[data-bd]").forEach(function(b){b.onclick=function(){delete BC()[b.dataset.bd];saveMeta();close();render()}})}
+ else{ov.innerHTML='<div class="sh"><h3>باركود جديد</h3><p class="note">الكود: <b dir="ltr">'+esc(code)+'</b> — غير مربوط بأي منتج. اختر المنتج لربطه (مرة واحدة فقط):</p><input id="lq" placeholder="🔍 ابحث عن المنتج..."><div id="lr" style="margin-top:8px"></div><button class="ln" id="lx" style="margin-top:12px;width:100%">إلغاء</button></div>';
+  document.body.appendChild(ov);var lq=ov.querySelector("#lq");lq.focus();
+  lq.oninput=function(){var q=tl(lq.value.trim());var r=q?ITEMS.filter(function(i){return i.hay.indexOf(q)>-1}).slice(0,8):[];ov.querySelector("#lr").innerHTML=r.map(function(i){return '<div class="line" data-lv="'+i.vid+'" style="cursor:pointer;gap:10px"><img src="'+i.img+'" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover"><b style="flex:1">'+esc(i.name)+'</b><span class="note">'+qty(i.vid)+'</span></div>'}).join("");ov.querySelectorAll("[data-lv]").forEach(function(e){e.onclick=function(){link(code,e.dataset.lv)}})}}
+ ov.querySelector("#lx").onclick=close}
+function camScan(){if(!("BarcodeDetector" in window)){alert("الكاميرا غير مدعومة في هذا المتصفح — استخدم Chrome على أندرويد أو جهاز الباركود");return}
+ var ov=document.createElement("div");ov.className="ov";ov.style.alignItems="center";ov.innerHTML='<div class="sh" style="border-radius:24px;max-width:480px"><video id="cv" playsinline muted style="width:100%;border-radius:16px;background:#000"></video><p class="note" style="text-align:center">وجّه الكاميرا نحو الباركود</p><button class="ln" id="cx" style="width:100%">إغلاق</button></div>';document.body.appendChild(ov);
+ var st,run=true,det=new BarcodeDetector();function stop(){run=false;if(st)st.getTracks().forEach(function(t){t.stop()});ov.remove()}
+ ov.querySelector("#cx").onclick=stop;
+ navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){st=s;var v=ov.querySelector("#cv");v.srcObject=s;v.play();(function loop(){if(!run)return;det.detect(v).then(function(r){if(r&&r.length){var c=r[0].rawValue;stop();handleScan(c)}else setTimeout(loop,200)}).catch(function(){setTimeout(loop,300)})})()}).catch(function(){stop();alert("لم يتم السماح بالكاميرا")})}
+var BUF="",LT=0;
+document.addEventListener("keydown",function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var now=Date.now();
+ if(e.key==="Enter"){if(BUF.length>=3&&now-LT<120){var code=BUF;BUF="";var a=document.activeElement;
+   if(a&&a.tagName==="INPUT"&&a.value&&a.value.slice(-code.length)===code)a.value=a.value.slice(0,-code.length);
+   if(ST.q&&ST.q.slice(-code.length)===code)ST.q=ST.q.slice(0,-code.length);
+   e.preventDefault();e.stopPropagation();
+   if(a&&a.id==="otest"){a.value="";var r=document.getElementById("otr"),v=findBC(code);if(r)r.textContent="الجهاز يعمل ✔ الكود المقروء: "+code+(v?" — مربوط بـ "+BY[v].name:" — غير مربوط");beep(true);return}
+   handleScan(code);return}
+  BUF="";return}
+ if(e.key.length!==1)return;if(now-LT>80)BUF="";BUF+=e.key;LT=now},true);
 startData();render();
 if("serviceWorker" in navigator){}
 </script></body></html>
