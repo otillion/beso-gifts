@@ -950,3 +950,18 @@ main{min-height:60vh}
 @media(max-width:700px){.coll{min-height:0;padding:0}.coll h3{font-size:1rem}.coll p{font-size:.9rem}.coll .cv{padding:8px}.coll .collage{gap:6px}}
 @media(max-width:1000px){.hcol{width:100%;align-items:stretch!important}.hcol .ht{flex:1;min-width:0;width:auto}}
 @media(max-width:700px){.hero2-in{gap:18px}.hcol.hl,.hcol.hr{display:contents}.hero2-in{grid-template-columns:1fr 1fr}.hmid{grid-column:1/-1}.hcol .ht{width:100%}.hcol.hr{order:0}.ht span{font-size:.8rem}}
+
+/* language switch */
+.langsw{display:inline-flex;border:2px solid var(--pink-l);border-radius:999px;overflow:hidden;background:#fff;flex:none}
+.langsw button{min-width:54px;min-height:50px;padding:0 12px;font-weight:800;font-size:1.02rem;letter-spacing:.04em;color:var(--ink-2);background:#fff}
+.langsw button[aria-pressed="true"]{background:var(--pink);color:#fff}
+.langsw.lg button{min-height:54px;min-width:64px;font-size:1.1rem}
+@media(max-width:820px){.langsw button{min-width:46px;min-height:44px;padding:0 9px;font-size:.95rem}}
+@media(max-width:620px){
+  .hdr-main .hdr-actions{gap:6px}
+  .hdr .langsw button{min-width:38px;min-height:42px;padding:0 6px;font-size:.84rem}
+  .hdr .langsw{border-width:2px}
+  .hdr .hbtn{padding:0 12px;min-height:48px}
+  .hdr-main{grid-template-columns:46px 1fr auto;gap:8px}
+  .logo img{width:64px;height:64px}
+}
