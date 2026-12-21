@@ -27,6 +27,19 @@ function lab(s){
   return hit?out.join(" · "):null;
 }
 var RULES=[
+ [/^🚚 ([\d.]+ ₺) ve üzeri siparişte teslimat$/, function(m){return "🚚 Delivery on orders over "+m[1]+" is"}],
+ [/^ÜCRETSİZ$/, function(){return "FREE"}],
+ [/^🚚 Ücretsiz teslimata$/, function(){return "🚚 Only"}],
+ [/^kaldı\.?$/, function(){return "left for free delivery"}],
+ [/^🎉 Tebrikler! Teslimatın$/, function(){return "🎉 Congratulations! Your delivery is"}],
+ [/^🚚 Bunu eklersen ücretsiz teslimata$/, function(){return "🚚 Add this and you are only"}],
+ [/^kalır$/, function(){return "away from free delivery"}],
+ [/^✅ Bunu eklersen teslimat$/, function(){return "✅ Add this and delivery"}],
+ [/^ücretsiz olur!$/, function(){return "is free!"}],
+ [/^([\d.]+ ₺) ve üzeri siparişte ([\d.]+ ₺) teslimat ücreti yok\.$/, function(m){return "No "+m[2]+" delivery fee on orders over "+m[1]+"."}],
+ [/^([\d.]+ ₺) teslimat ücretini ödemiyorsun\.$/, function(m){return "You don't pay the "+m[1]+" delivery fee."}],
+ [/^Bunlardan birini ekle, teslimat ücretsiz olsun$/, function(){return "Add one of these for free delivery"}],
+ [/^Ürün ekle$/, function(){return "Add items"}],
  [/^(\d+) ürün$/, function(m){return m[1]+(m[1]==="1"?" item":" items")}],
  [/^(\d+) adet$/, function(m){return m[1]+" pcs"}],
  [/^(\d+) parça · ~(\d+) kişilik$/, function(m){return m[1]+" pieces · ~"+m[2]+" people"}],

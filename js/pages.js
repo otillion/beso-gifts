@@ -185,6 +185,7 @@ B.route(/^\/urun\/([\w-]+)$/, function(m){
     +ui.optsHtml(p,st.vid,st.pk)
     +qtyCards(v)
     +'<div class="buyrow"><div class="qty"><button data-m="-1" aria-label="Azalt">'+icon("minus")+'</button><b>'+st.qty+'</b><button data-m="1" aria-label="Arttır">'+icon("plus")+'</button></div><button class="btn btn-pink" id="padd" '+(v.stock<=0?"disabled":"")+'>'+icon("bag")+' Sepete ekle</button></div>'
+    +ui.fdPdp(v,st.qty)
     +'<div class="buyrow" style="margin-top:12px"><button class="btn btn-ink btn-block" id="pbuy" '+(v.stock<=0?"disabled":"")+'>'+icon("bolt")+' Hemen satın al</button></div>'
     +(C.discount&&v.price>=C.discount.minPrice?'<p class="discnote"><b>Adet indirimi:</b> 2 adette %'+C.discount.p2+', 3 ve üzeri adette %'+C.discount.p3+' indirim'+(st.qty>1&&B.discRate(v.price,st.qty)?' — <u>uygulandı ✓</u>':'')+'</p>':'')
     +'<p class="shipnote">'+money(C.delivery.freeOver)+' üzeri ücretsiz teslimat &nbsp;·&nbsp; Güvenli ödeme</p>'
@@ -279,7 +280,7 @@ B.route(/^\/odeme$/, function(){
   +(C.demo?'<p class="doc" style="padding:14px 0 0"><span class="ph">DEMO:</span> Bu sürümde gerçek ödeme alınmaz; “Siparişi onayla” butonu siparişi simüle eder.</p>':'')+'</div>'
   +'<div class="cobox"><div class="form"><label class="chk" data-f="c1"><input type="checkbox" id="c1"><span><a href="#/sayfa/on-bilgilendirme" target="_blank">Ön Bilgilendirme Formu</a>\'nu ve <a href="#/sayfa/mesafeli-satis-sozlesmesi" target="_blank">Mesafeli Satış Sözleşmesi</a>\'ni okudum, onaylıyorum.</span></label><label class="chk" data-f="c2"><input type="checkbox" id="c2"><span><a href="#/sayfa/gizlilik-ve-kvkk" target="_blank">Kişisel Verilerin Korunması Aydınlatma Metni</a>\'ni okudum.</span></label></div></div>'
   +'<button class="btn btn-pink btn-lg btn-block" id="submitBtn" type="submit">'+icon("lock")+' <span id="submitTxt">Siparişi onayla</span></button></form>'
-  +'<aside class="summary"><h2>Sipariş özeti</h2>'+sumLines+'<div class="sumrows"><div><span>Ara toplam</span><span id="rSub">'+money(sub)+'</span></div><div><span>Teslimat</span><span id="rFee">İlçe seçin</span></div><div class="tt"><span>Toplam</span><span id="rTot">'+money(sub)+'</span></div></div><div class="secure">'+icon("clock")+'<span>Mersin içi 40 dk–2 saatte teslimat</span></div></aside></div></div>';
+  +'<aside class="summary"><h2>Sipariş özeti</h2>'+sumLines+'<div class="sumrows"><div><span>Ara toplam</span><span id="rSub">'+money(sub)+'</span></div><div><span>Teslimat</span><span id="rFee">İlçe seçin</span></div><div class="tt"><span>Toplam</span><span id="rTot">'+money(sub)+'</span></div></div>'+ui.fdCo(sub)+'<div class="secure">'+icon("clock")+'<span>Mersin içi 40 dk–2 saatte teslimat</span></div></aside></div></div>';
   return {html:html,title:"Ödeme",after:function(){
     var form=$("#coForm"), zone=$("#zone");
     function fee(){ var f=B.deliveryFee(zone.value,sub); $("#rFee").textContent=f===null?"İlçe seçin":(f===0?"Ücretsiz":money(f)); $("#rTot").textContent=money(sub+(f||0)); return f; }
