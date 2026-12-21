@@ -17,7 +17,7 @@ function shell(){
   +'<div class="announce"><div class="wrap"><span class="live"><i class="dot"></i> Mersin içi 40 dk–2 saatte teslimat</span><span class="right"><a href="#/sayfa/teslimat">Teslimat bilgileri</a> &nbsp;·&nbsp; <a href="#/siparis-takip">Sipariş takibi</a></span></div></div>'
   +'<header class="hdr" id="hdr"><div class="wrap"><div class="hdr-main">'
   +'<button class="burger" id="burger" aria-label="Menüyü aç">'+icon("menu")+'</button>'
-  +'<a class="logo" href="#/" aria-label="'+esc(C.brand)+' ana sayfa"><img src="img/logo.webp" alt="'+esc(C.brand)+'" height="96"></a>'
+  +'<a class="logo" href="#/" aria-label="'+esc(C.brand)+' ana sayfa"><img src="img/logo.webp?v=7" alt="'+esc(C.brand)+'" height="96"></a>'
   +'<form class="search" id="searchForm" role="search"><label class="sr" for="q">Ürün ara</label><input id="q" type="search" placeholder="Balon, tabak, mum, konfeti ara…" autocomplete="off"><button type="submit" aria-label="Ara">'+icon("search")+'</button></form>'
   +'<div class="hdr-actions"><a class="hbtn track-l" href="#/siparis-takip">'+icon("box")+'<span>Sipariş Takip</span></a>'
   +'<button class="hbtn cart-btn" id="cartBtn" data-open-cart aria-label="Sepeti aç">'+icon("bag")+'<span class="lbl">Sepet</span><b class="cart-count" id="cartCount">0</b></button></div>'
@@ -34,7 +34,7 @@ function shell(){
   +'</ul></div></nav></header>'
   +'<main id="app" tabindex="-1"></main>'
   +'<footer class="ft"><div class="wrap">'
-  +'<div class="ft-top"><div class="about"><img src="img/logo.webp" alt="'+esc(C.brand)+'"><p>Doğum günü, baby shower, söz, nişan, mezuniyet… Her kutlama için balon ve parti malzemeleri. Mersin içine 40 dk–2 saatte teslimat.</p></div>'
+  +'<div class="ft-top"><div class="about"><img src="img/logo.webp?v=7" alt="'+esc(C.brand)+'"><p>Doğum günü, baby shower, söz, nişan, mezuniyet… Her kutlama için balon ve parti malzemeleri. Mersin içine 40 dk–2 saatte teslimat.</p></div>'
   +'<div><h4>Alışveriş</h4><ul><li><a href="#/magaza">Tüm ürünler</a></li>'+B.CAT.categories.slice(0,5).map(function(c){return '<li><a href="#/magaza?cat='+c.id+'">'+esc(c.name)+'</a></li>';}).join("")+'<li><a href="#/paketler">Koleksiyonlar</a></li></ul></div>'
   +'<div><h4>Müşteri hizmetleri</h4><ul><li><a href="#/siparis-takip">Sipariş takibi</a></li><li><a href="#/sayfa/teslimat">Teslimat bilgileri</a></li><li><a href="#/sayfa/iade-ve-iptal">İade ve iptal</a></li><li><a href="#/sayfa/odeme-guvenligi">Ödeme güvenliği</a></li><li><a href="#/sayfa/sss">Sık sorulan sorular</a></li><li><a href="#/sayfa/iletisim">İletişim</a></li></ul></div>'
   +'<div><h4>Kurumsal</h4><ul><li><a href="#/sayfa/hakkimizda">Hakkımızda</a></li><li><a href="#/sayfa/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a></li><li><a href="#/sayfa/on-bilgilendirme">Ön bilgilendirme formu</a></li><li><a href="#/sayfa/gizlilik-ve-kvkk">Gizlilik ve KVKK</a></li><li><a href="#/sayfa/cerez-politikasi">Çerez politikası</a></li></ul></div></div>'
@@ -45,7 +45,7 @@ function shell(){
   +'<div class="scrim" id="scrim"></div>'
   +'<aside class="drawer" id="drawer" aria-label="Sepet" aria-hidden="true"></aside>'
   +'<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>'
-  +'<div class="mnav" id="mnav"><div class="mnav-top"><img src="img/logo.webp" height="72" alt="'+esc(C.brand)+'"><button class="xbtn" id="mclose" aria-label="Kapat">'+icon("x")+'</button></div><a href="#/">Ana Sayfa</a><a href="#/magaza">Tüm Ürünler</a><a href="#/paketler">Koleksiyonlar</a><a href="#/siparis-takip">Sipariş Takibi</a><h4>Kategoriler</h4>'+mcats+'<h4>Parti Temaları</h4>'+mthemes+'<h4>Bilgi</h4><a href="#/sayfa/teslimat">Teslimat</a><a href="#/sayfa/iade-ve-iptal">İade ve iptal</a><a href="#/sayfa/iletisim">İletişim</a></div>'
+  +'<div class="mnav" id="mnav"><div class="mnav-top"><img src="img/logo.webp?v=7" height="72" alt="'+esc(C.brand)+'"><button class="xbtn" id="mclose" aria-label="Kapat">'+icon("x")+'</button></div><a href="#/">Ana Sayfa</a><a href="#/magaza">Tüm Ürünler</a><a href="#/paketler">Koleksiyonlar</a><a href="#/siparis-takip">Sipariş Takibi</a><h4>Kategoriler</h4>'+mcats+'<h4>Parti Temaları</h4>'+mthemes+'<h4>Bilgi</h4><a href="#/sayfa/teslimat">Teslimat</a><a href="#/sayfa/iade-ve-iptal">İade ve iptal</a><a href="#/sayfa/iletisim">İletişim</a></div>'
   +'<div class="toasts" id="toasts" aria-live="polite"></div><canvas id="confetti"></canvas>';
   document.body.insertAdjacentHTML("afterbegin", html);
 }
