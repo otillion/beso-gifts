@@ -106,17 +106,43 @@ function fdCo(sub){
   if(f.ok) return '<div class="fdc ok"><span>🎉 Tebrikler! Teslimatın</span> <b>ÜCRETSİZ</b></div>';
   return '<div class="fdc"><span>🚚 Ücretsiz teslimata</span> <b>'+money(f.rem)+'</b> <span>kaldı</span> <a href="#/magaza">Ürün ekle</a></div>';
 }
+var NICHE_BOY=/örümcek|batman|araba|minecraft|roblox|sonic|maskeliler|patron|uzay|aslan|futbol/i;
+var NICHE_GIRL=/barbie|frozen|karlar|prenses|unicorn|hello kitty|\blol\b|kız bebek|deniz kızı|maşa|miki|mini mouse|kelebek/i;
+function niche(p){
+  var n=(p.name||"").toLowerCase(), th=(p.themes||[])[0]||"";
+  if(th==="sevgili") return "ask";
+  if(th&&th!=="karakter") return th;
+  if(NICHE_GIRL.test(n)) return "kiz";
+  if(NICHE_BOY.test(n)) return "erkek";
+  return "";
+}
 function finishers(rem,pids,n){
-  var ex={}; pids.forEach(function(id){ex[id]=1;});
-  var c=B.visible().filter(function(p){ return !ex[p.id] && p.cat!=="volkan" && p.variants.length===1 && !(p.pick&&p.pick.length) && B.totalStock(p)>0; });
+  var inCart={}, cats={}, cnt={}; pids.forEach(function(id){ inCart[id]=1; var p=B.byId[id]; if(p){ cats[p.cat]=1; var k=niche(p); if(k) cnt[k]=(cnt[k]||0)+1; } });
+  var dom="", best=0; Object.keys(cnt).forEach(function(k){ if(cnt[k]>best){ best=cnt[k]; dom=k; } });
+  var comp={}; pids.forEach(function(id){ var p=B.byId[id]; if(p) (COMP[p.cat]||[]).forEach(function(c){ comp[c]=1; }); });
   var pr=function(p){return B.prices(p).min;};
-  var up=c.filter(function(p){return pr(p)>=rem && pr(p)<=Math.max(rem*2.5,rem+200);}).sort(function(a,b){return pr(a)-pr(b);});
-  var dn=c.filter(function(p){return pr(p)<rem;}).sort(function(a,b){return pr(b)-pr(a);});
-  var pool=up.concat(dn), out=[], seen={};
-  pool.forEach(function(p){ if(out.length<n && !seen[p.cat]){ seen[p.cat]=1; out.push(p); } });
-  pool.forEach(function(p){ if(out.length<n && out.indexOf(p)<0) out.push(p); });
+  var pool=B.visible().filter(function(p){
+    if(inCart[p.id]||p.cat==="volkan"||B.totalStock(p)<=0) return false;
+    var k=niche(p);
+    if(dom){ if(k&&k!==dom) return false; if(!k&&dom!=="ask"&&dom!=="kiz"&&dom!=="erkek"&&false) return false; }
+    else if(k) return false;
+    return true;
+  }).map(function(p){
+    var k=niche(p), s=0;
+    if(dom&&k===dom) s+=100;
+    if(comp[p.cat]) s+=30; if(!cats[p.cat]) s+=10;
+    if(p.variants.length===1&&!(p.pick&&p.pick.length)) s+=10;
+    if(!f_ok(rem)){ var v=pr(p); if(v>=rem&&v<=Math.max(rem*2.5,rem+200)) s+=20; else if(v<rem) s+=8; }
+    return {p:p,s:s};
+  }).sort(function(a,b){ return b.s-a.s; });
+  var out=[], used={};
+  while(out.length<n && pool.length){
+    var bi=0, bs=-1e9; pool.forEach(function(x,i){ var sc=x.s-(used[x.p.cat]||0)*25; if(sc>bs){ bs=sc; bi=i; } });
+    var x=pool.splice(bi,1)[0]; out.push(x.p); used[x.p.cat]=(used[x.p.cat]||0)+1;
+  }
   return out;
 }
+function f_ok(rem){ return rem<=0; }
 
 /* ---------- cart drawer ---------- */
 function renderDrawer(){
@@ -127,16 +153,16 @@ function renderDrawer(){
   if(!lines.length){
     body='<div class="lines"><div class="cart-empty"><svg viewBox="0 0 100 150">'+B.balloon("#E40981","#B0065F").replace(/<\/?svg[^>]*>/g,"")+'</svg><h4>Sepetiniz boş</h4><p>Kutlamanıza uygun ürünleri keşfedin, 40 dk–2 saat içinde kapınızda.</p><a class="btn btn-pink mt-s" href="#/magaza" data-close>Alışverişe başla</a></div></div>';
   } else {
-    var f=fdInfo(sub), fin=f.ok?[]:finishers(f.rem,lines.map(function(l){return l.pid;}),3);
+    var f=fdInfo(sub), fin=finishers(f.rem,lines.map(function(l){return l.pid;}),4);
     var fb=f.ok?'<div class="free-bar ok" style="--p:100%"><div class="fh"><span>🎉 Tebrikler! Teslimatın</span> <b>ÜCRETSİZ</b></div><div class="track"><i></i></div><p>'+money(f.fee)+' teslimat ücretini ödemiyorsun.</p></div>'
       :'<div class="free-bar" style="--p:'+f.pct+'%"><div class="fh"><span>🚚 Ücretsiz teslimata</span> <b>'+money(f.rem)+'</b> <span>kaldı</span></div><div class="track"><i></i></div><p>'+money(f.free)+' ve üzeri siparişte '+money(f.fee)+' teslimat ücreti yok.</p></div>';
-    body=fb+(fin.length?sugHtml(fin,'Bunlardan birini ekle, teslimat ücretsiz olsun'):'')+'<div class="lines">'
+    body=fb+'<div class="lines">'
     +lines.map(function(l){
       var im=l.v.images[0]||l.p.images[0];
       return '<div class="line"><a class="t" href="#/urun/'+l.p.slug+'" data-close><img src="'+im.src+'" alt=""></a><div><div class="nm">'+esc(l.p.name)+'</div>'+(l.label?'<div class="var">'+esc(l.label)+'</div>':'')
       +'<div class="bt"><div class="qty sm"><button data-qty="-1" data-pid="'+l.pid+'" data-vid="'+l.vid+'" aria-label="Azalt">'+icon("minus")+'</button><b>'+l.qty+'</b><button data-qty="1" data-pid="'+l.pid+'" data-vid="'+l.vid+'" aria-label="Arttır">'+icon("plus")+'</button></div><span class="lp">'+(l.off?'<s>'+money(l.full)+'</s> ':'')+money(l.line)+(l.off?'<small class="dsc">%'+l.off+' adet indirimi</small>':'')+'</span></div>'
       +'<button class="rm" data-rm data-pid="'+l.pid+'" data-vid="'+l.vid+'">Kaldır</button></div></div>';
-    }).join("")+(function(){ if(!f.ok&&fin.length) return ""; var sg=complements(lines.map(function(l){return l.pid;}),3); return sg.length?sugHtml(sg):""; })()+'</div>';
+    }).join("")+(function(){ var sg=fin.length?fin:complements(lines.map(function(l){return l.pid;}),4); return sg.length?sugHtml(sg,f.ok?'Yanına iyi gider':'Bunlardan birini ekle, teslimat ücretsiz olsun'):""; })()+'</div>';
   }
   var foot=lines.length?'<footer><div class="sum total"><span>Ara toplam</span><span>'+money(sub)+'</span></div><p class="note">Teslimat ücreti, adresinizdeki ilçeye göre ödeme adımında hesaplanır.</p><a class="btn btn-pink btn-lg btn-block" href="#/odeme" data-close>Güvenli ödemeye geç '+icon("arrow")+'</a></footer>':'';
   d.innerHTML='<header><h3>Sepetim ('+cnt+')</h3><button class="xbtn" data-close aria-label="Kapat">'+icon("x")+'</button></header>'+body+foot;
