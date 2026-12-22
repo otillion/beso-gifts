@@ -100,7 +100,7 @@ var BY={},PROD={};ITEMS.forEach(function(i){BY[i.vid]=i;Object.defineProperty(i,
 
 /* ===== data layer: Firestore if configured, else this-device demo mode ===== */
 var S={sp:{},pinfo:{},stock:{},items:{},sales:[],exp:[],meta:{capital:0,pinShop:"1111",pinOwner:"2222",firm:"",vkn:"",addr:"",tel:""},cloud:false,ready:false};
-var FB=window.POS_FB||LS.g(P+"fb",null),db=null,authUser=null,FIXED_EMAIL="partiyolda1@gmail.com";
+var FB=window.POS_FB||LS.g(P+"fb",null),db=null,authUser=null,FIXED_EMAIL="shop@partiyolda.online";
 function localLoad(){S.sp=LS.g(P+"sp",{});S.pinfo=LS.g(P+"pinfo",{});setTimeout(function(){materialize();render()},0);S.stock=LS.g(P+"stock",{});S.items=LS.g(P+"items",{});S.sales=LS.g(P+"sales",[]);S.exp=LS.g(P+"exp",[]);var m=LS.g(P+"meta",null);if(m)for(var k in m)S.meta[k]=m[k]}
 function localSave(){LS.s(P+"sp",S.sp);LS.s(P+"pinfo",S.pinfo);LS.s(P+"stock",S.stock);LS.s(P+"items",S.items);LS.s(P+"sales",S.sales);LS.s(P+"exp",S.exp);LS.s(P+"meta",S.meta)}
 function qty(vid){var s=S.stock[vid];return s!=null?s:(BY[vid]?BY[vid].stock0:0)}
