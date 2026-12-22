@@ -198,7 +198,8 @@ window.addEventListener("hashchange", render);
   }
   function apply(){ var n=0;
     CAT.products.forEach(function(p){
-      var o=info[p.id]; if(o){ if(o.name&&o.name.stringValue) p.name=o.name.stringValue; if(o.desc&&o.desc.stringValue!=null) p.desc=o.desc.stringValue; if(o.online&&o.online.booleanValue!=null) p.online=o.online.booleanValue; n++; }
+      var o=info[p.id]; var rv=((o&&o.rv&&o.rv.arrayValue&&o.rv.arrayValue.values)||[]).map(function(x){return x.stringValue}); if(!p._av) p._av=p.variants.slice(); var nv=p._av.filter(function(v){return rv.indexOf(v.id)<0}); if(nv.length) p.variants=nv; if(rv.length) n++;
+      if(o){ if(o.name&&o.name.stringValue) p.name=o.name.stringValue; if(o.desc&&o.desc.stringValue!=null) p.desc=o.desc.stringValue; if(o.online&&o.online.booleanValue!=null) p.online=o.online.booleanValue; n++; }
       p.variants.forEach(function(v){ var m=map[v.id]; if(m){ if(m.q!=null) v.stock=Math.max(0,m.q); if(m.p!=null&&m.p>0) v.price=m.p; n++; } });
       p.price=Math.min.apply(null,p.variants.map(function(v){return v.price;}));
     });
