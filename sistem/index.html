@@ -100,7 +100,7 @@ var BY={},PROD={};ITEMS.forEach(function(i){BY[i.vid]=i;Object.defineProperty(i,
 
 /* ===== data layer: Firestore if configured, else this-device demo mode ===== */
 var S={shopItems:{},sp:{},pinfo:{},stock:{},items:{},sales:[],exp:[],meta:{capital:0,pinShop:"1111",pinOwner:"2222",firm:"",vkn:"",addr:"",tel:""},cloud:false,ready:false};
-var FB=window.POS_FB||LS.g(P+"fb",null),db=null,authUser=null;
+var FB=window.POS_FB||LS.g(P+"fb",null),db=null,authUser=null,FIXED_EMAIL="partiyolda1@gmail.com";
 function localLoad(){S.sp=LS.g(P+"sp",{});S.pinfo=LS.g(P+"pinfo",{});setTimeout(function(){materialize();render()},0);S.stock=LS.g(P+"stock",{});S.items=LS.g(P+"items",{});S.sales=LS.g(P+"sales",[]);S.exp=LS.g(P+"exp",[]);var m=LS.g(P+"meta",null);if(m)for(var k in m)S.meta[k]=m[k]}
 function localSave(){LS.s(P+"sp",S.sp);LS.s(P+"pinfo",S.pinfo);LS.s(P+"stock",S.stock);LS.s(P+"items",S.items);LS.s(P+"sales",S.sales);LS.s(P+"exp",S.exp);LS.s(P+"meta",S.meta)}
 function qty(vid){var s=S.stock[vid];return s!=null?s:(BY[vid]?BY[vid].stock0:0)}
@@ -151,7 +151,7 @@ function startData(){
       db.collection("expenses").onSnapshot(function(s){S.exp=s.docs.map(function(d){return d.data()});refresh()});
       db.collection("meta").doc(MODE).onSnapshot(function(d){if(d.exists)Object.assign(S.meta,d.data());refresh()});
     };
-    auth.onAuthStateChanged(function(u){authUser=u;if(u)go();else if(cred)auth.signInWithEmailAndPassword(cred.e,cred.p).catch(function(e){alert("خطأ تسجيل الدخول: "+e.message);ST.needLogin=true;render()});else{ST.needLogin=true;render()}});
+    auth.onAuthStateChanged(function(u){authUser=u;if(u){ST.role=MODE;LS.s(P+"role",MODE);go()}else if(cred)auth.signInWithEmailAndPassword(cred.e,cred.p).catch(function(e){alert("خطأ تسجيل الدخول: "+e.message);ST.needLogin=true;render()});else{ST.needLogin=true;render()}});
   }else{localLoad();S.ready=true}
 }
 
@@ -162,8 +162,9 @@ var OWN=function(){return IS_OWN};
 
 function render(){
   var a=$("#app");
-  if(ST.needLogin){a.innerHTML='<div class="lock card"><h2>تسجيل الدخول للسحابة</h2><p class="note">يُدخل مرة واحدة على هذا الجهاز</p><input id="le" type="email" placeholder="الإيميل" style="margin-bottom:8px;text-align:left" dir="ltr"><input id="lp" type="password" placeholder="كلمة السر" style="text-align:left;letter-spacing:0;font-size:1rem" dir="ltr"><br><br><button id="lg">دخول</button></div>';
-    $("#lg").onclick=function(){var e=$("#le").value.trim(),p=$("#lp").value;LS.s(P+"cred",{e:e,p:p});ST.needLogin=false;firebase.auth().signInWithEmailAndPassword(e,p).catch(function(x){alert(x.message);ST.needLogin=true;render()})};return}
+  if(ST.needLogin){a.innerHTML='<div class="lock card"><h2 style="color:var(--pink)">Parti Yolda</h2><p>أدخل كلمة السر</p><input id="lp" type="password" style="text-align:left;letter-spacing:0;font-size:1.1rem" dir="ltr" autofocus><br><br><button id="lg" style="width:100%">دخول</button></div>';
+    var dl=function(){var e=FIXED_EMAIL,p=$("#lp").value;if(!p)return;firebase.auth().signInWithEmailAndPassword(e,p).then(function(){LS.s(P+"cred",{e:e,p:p});ST.needLogin=false}).catch(function(x){alert("كلمة السر غير صحيحة");$("#lp").value=""})};
+    $("#lg").onclick=dl;$("#lp").onkeydown=function(e){if(e.key==="Enter")dl()};return}
   if(!ST.role){a.innerHTML='<div class="lock card"><h2 style="color:var(--pink)">Parti Yolda</h2><p>أدخل الرمز السري</p><input id="pin" type="password" inputmode="numeric" maxlength="8" autofocus><br><br><button id="pk" style="width:100%">دخول</button>'+''+'</div>';
     var ok=function(){var p=$("#pin").value;if(p===String(IS_OWN?S.meta.pinOwner:S.meta.pinShop))ST.role=MODE;else{alert("رمز خاطئ");return}LS.s(P+"role",ST.role);render()};
     $("#pk").onclick=ok;$("#pin").onkeydown=function(e){if(e.key==="Enter")ok()};return}
@@ -171,7 +172,7 @@ function render(){
   if(IS_OWN)tabs.push(["gider","💸 المصاريف والمال"]);tabs.push(["ayar","⚙️ الإعدادات"]);
   var h='<header><b>Parti Yolda</b><span class="pill">'+(IS_OWN?"نظام الموقع · المالك":"نظام المحل")+'</span>'+(S.cloud?'<span class="pill" style="background:#DCFCE7;color:var(--ok)">● متصل بالموقع</span>':'<span class="mode">وضع تجريبي (غير مربوط)</span>')+'<span class="sp"></span><button class="ln sm" id="out">خروج</button></header>';
   h+='<div class="tabs">'+tabs.map(function(t){return '<button data-t="'+t[0]+'" class="'+(ST.tab===t[0]?"on":"")+'">'+t[1]+'</button>'}).join("")+'</div><main id="mn"></main>';
-  a.innerHTML=h;$("#out").onclick=function(){ST.role=null;LS.s(P+"role",null);render()};
+  a.innerHTML=h;$("#out").onclick=function(){ST.role=null;LS.s(P+"role",null);if(S.cloud){LS.s(P+"cred",null);firebase.auth().signOut().then(function(){location.reload()})}else render()};
   a.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){ST.tab=b.dataset.t;render()}});
   ({prod:vProd,kasa:vKasa,stok:vStok,coll:vColl,rapor:vRapor,fat:vFat,gider:vGider,ayar:vAyar})[ST.tab]($("#mn"));
 }
