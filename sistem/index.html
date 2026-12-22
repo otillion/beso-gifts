@@ -75,7 +75,7 @@ td input{padding:6px 8px;width:90px}.bar{display:flex;align-items:flex-end;gap:3
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="../data/catalog.js?v=42"></script><script src="../data/inventory.js"></script><script src="../data/sets.js"></script><script src="../data/ar.js?v=36"></script><script src="../data/en.js?v=36"></script><script src="../data/sysi18n.js?v=33"></script><script>window.POS_MODE="owner"</script><script src="config.js"></script>
+<script src="../data/catalog.js?v=43"></script><script src="../data/inventory.js"></script><script src="../data/sets.js"></script><script src="../data/ar.js?v=36"></script><script src="../data/en.js?v=36"></script><script src="../data/sysi18n.js?v=33"></script><script>window.POS_MODE="owner"</script><script src="config.js"></script>
 <script>
 var MODE=window.POS_MODE||'shop',P=MODE+'_',IS_OWN=MODE==='owner';
 /* ===== helpers ===== */
@@ -153,12 +153,30 @@ function migrateLocal(){
   for(var i=0;i<ops.length;i+=400){(function(part){chain=chain.then(function(){var b=db.batch();part.forEach(function(o){b.set(o[0],o[1],{merge:true})});return b.commit()})})(ops.slice(i,i+400))}
   chain.then(function(){LS.s(P+"migrated",1);toast("تم نقل بياناتك السابقة للسحابة ("+ops.length+")")}).catch(function(e){alert("تعذر نقل البيانات القديمة: "+e.message)});
 }
+function snapObj(){return{v:1,t:Date.now(),by:MODE,stock:S.stock,sp:S.sp,pinfo:S.pinfo,items:S.items,meta:S.meta,exp:S.exp,sales:S.sales}}
+function opsFrom(o){var ops=[],ids={};o.stock=o.stock||{};o.sp=o.sp||{};Object.keys(o.stock).forEach(function(x){ids[x]=1});Object.keys(o.sp).forEach(function(x){ids[x]=1});
+  Object.keys(ids).forEach(function(v){var d={};if(o.stock[v]!=null)d.q=o.stock[v];if(o.sp[v]!=null)d.p=o.sp[v];ops.push([db.collection("stock").doc(v),d])});
+  Object.keys(o.pinfo||{}).forEach(function(p){ops.push([db.collection("pinfo").doc(p),o.pinfo[p]])});
+  Object.keys(o.items||{}).forEach(function(v){ops.push([db.collection(IS_OWN?"items_owner":"items_shop").doc(v),o.items[v]])});
+  (o.sales||[]).forEach(function(s){if(s&&s.id)ops.push([db.collection(IS_OWN?"sales_site":"sales_shop").doc(s.id),s])});
+  (o.exp||[]).forEach(function(e){if(e&&e.id)ops.push([db.collection("expenses").doc(e.id),e])});
+  if(o.meta)ops.push([db.collection("meta").doc(MODE),o.meta]);return ops}
+function commitOps(ops){var c=Promise.resolve();for(var i=0;i<ops.length;i+=400){(function(p){c=c.then(function(){var b=db.batch();p.forEach(function(x){b.set(x[0],x[1],{merge:true})});return b.commit()})})(ops.slice(i,i+400))}return c}
+function autoBackup(){if(!S.cloud||!db)return;var d=new Date().toISOString().slice(0,10),k=d+"-"+MODE;if(LS.g(P+"lastbak",null)===k)return;
+  var o=snapObj();if(!Object.keys(o.stock).length&&!Object.keys(o.items).length)return;var j=JSON.stringify(o);if(j.length>900000){o.sales=[];j=JSON.stringify(o)}if(j.length>950000)return;
+  db.collection("backups").doc(k).set({t:Date.now(),by:MODE,json:j}).then(function(){LS.s(P+"lastbak",k);
+    db.collection("backups").where("t","<",Date.now()-30*864e5).get().then(function(s){s.forEach(function(x){x.ref.delete()})})}).catch(function(){})}
+function dlBackup(){var j=JSON.stringify(snapObj()),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([j],{type:"application/json"}));a.download="parti-yolda-backup-"+MODE+"-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove()}
+function restoreBackup(file){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result)}catch(e){alert("ملف غير صالح");return}
+  if(!S.cloud){alert("الاسترجاع يعمل فقط عند الاتصال بالسحابة");return}
+  if(!confirm("سيتم استرجاع البيانات من الملف (كميات، أسعار، تفاصيل، تكاليف، مصاريف، مبيعات) فوق الحالية. متابعة؟"))return;
+  commitOps(opsFrom(o)).then(function(){alert("تم الاسترجاع")}).catch(function(e){alert("فشل: "+e.message)})}; r.readAsText(file)}
 function startData(){
   if(FB&&FB.apiKey&&window.firebase){
     try{firebase.initializeApp(FB)}catch(e){}
     db=firebase.firestore();var auth=firebase.auth();
     var cred=LS.g(P+"cred",null);
-    var go=function(){S.cloud=true;migrateLocal();
+    var go=function(){S.cloud=true;migrateLocal();setTimeout(autoBackup,8000);
       db.collection("stock").onSnapshot(function(s){s.forEach(function(d){var x=d.data();if(x.q!=null)S.stock[d.id]=x.q;if(x.p!=null)S.sp[d.id]=x.p});S.ready=true;refresh()});
       if(IS_OWN)db.collection("items_shop").onSnapshot(function(s){s.forEach(function(d){S.shopItems[d.id]=d.data()});autoPrice();refresh()});
       db.collection("pinfo").onSnapshot(function(s){s.forEach(function(d){S.pinfo[d.id]=d.data()});refresh()});
@@ -428,12 +446,14 @@ function vGider(m){
 function vAyar(m){var M=S.meta;
   m.innerHTML='<div class="card"><b>معلومات الفاتورة والمال</b><div class="row" style="margin-top:8px"><input class="g" id="m1" placeholder="الاسم التجاري" value="'+esc(M.firm)+'"><input class="g" id="m2" placeholder="الرقم الضريبي" value="'+esc(M.vkn)+'"></div><div class="row" style="margin-top:8px"><input class="g" id="m3" placeholder="العنوان" value="'+esc(M.addr)+'"><input class="g" id="m4" placeholder="الهاتف" value="'+esc(M.tel)+'"></div>'+(IS_OWN?'<div class="row" style="margin-top:8px"><span>رأس المال الأولي ₺</span><input id="m5" type="number" value="'+(M.capital||"")+'" style="width:160px"></div>':"")+'</div>'+
    '<div class="card"><b>الرموز السرية</b><div class="row" style="margin-top:8px"><input id="'+(IS_OWN?"p2":"p1")+'" placeholder="الرمز السري" value="'+esc(IS_OWN?M.pinOwner:M.pinShop)+'" style="width:200px"></div></div>'+
+   '<div class="card"><b>💾 النسخ الاحتياطي</b><p class="note">بتتحفظ نسخة تلقائية يومياً على السحابة (آخر 30 يوم). وتقدر تنزّل نسخة على جهازك أو ترجّع من ملف.</p><div class="row"><button id="bkd" class="ln">⬇️ تنزيل نسخة احتياطية</button><button id="bkr" class="ln">♻️ استرجاع من ملف</button><input type="file" id="bkf" accept=".json" style="display:none"></div></div>'+
    '<div class="card"><b>الربط بالسحابة (Firebase)</b><p class="note">حالياً: '+(S.cloud?"متصل ✔":"غير مربوط — وضع تجريبي")+'. الصق إعدادات مشروع Firebase هنا (JSON) ثم احفظ.</p><textarea id="fb" rows="5" dir="ltr" placeholder=\'{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}\'>'+esc(FB?JSON.stringify(FB):"")+'</textarea><div class="row" style="margin-top:8px"><button id="fbs">حفظ الإعدادات وإعادة التحميل</button>'+(S.cloud?'<button class="ln" id="fbi">رفع كميات الكتالوج للسحابة (مرة واحدة)</button>':"")+'</div></div>'+
    '<div class="card"><b>📷 الباركود والطباعة</b><br><label class="sw" style="margin-top:10px"><input type="checkbox" id="o1"'+(OPT().beep?' checked':'')+'> صوت عند المسح</label><br><label class="sw" style="margin-top:8px"><input type="checkbox" id="o2"'+(OPT().autoprint?' checked':'')+'> طباعة الفاتورة تلقائياً بعد الدفع</label><div class="row" style="margin-top:10px"><span class="g">عند مسح باركود في شاشة البيع</span><select id="o3"><option value="add"'+(OPT().mode==="add"?' selected':'')+'>أضف للفاتورة مباشرة</option><option value="show"'+(OPT().mode==="show"?' selected':'')+'>اعرض التفاصيل فقط</option></select></div><div class="row" style="margin-top:10px"><span class="g">عرض ورق الطابعة</span><select id="o4"><option value="80"'+(OPT().w==80?' selected':'')+'>80 مم</option><option value="58"'+(OPT().w==58?' selected':'')+'>58 مم</option></select></div><input id="otest" dir="ltr" placeholder="جرّب الماسح هنا: امسح أي باركود" style="margin-top:12px"><p class="note" id="otr"></p><b>الباركودات المربوطة ('+Object.keys(BC()).length+')</b>'+Object.keys(BC()).map(function(c){var it=BY[BC()[c]];return '<div class="row" style="margin:4px 0"><b dir="ltr">'+esc(c)+'</b><span class="g note">'+esc(it?it.name:"—")+'</span><button class="ln bcb" data-bx="'+esc(c)+'">حذف</button></div>'}).join("")+'</div>'+
    '<button id="sv" class="ok">💾 حفظ</button>';
   $("#sv").onclick=function(){M.firm=$("#m1").value;M.vkn=$("#m2").value;M.addr=$("#m3").value;M.tel=$("#m4").value;if(IS_OWN)M.capital=Number($("#m5").value)||0;if(IS_OWN)M.pinOwner=$("#p2").value||"2222";else M.pinShop=$("#p1").value||"1111";saveMeta();alert("تم الحفظ")};
   [["o1","beep",1],["o2","autoprint",1],["o3","mode",0],["o4","w",0]].forEach(function(a){var e=$("#"+a[0]);e.onchange=function(){OPT()[a[1]]=a[2]?e.checked:(a[1]==="w"?Number(e.value):e.value);saveMeta();toast("تم")}});
   m.querySelectorAll("[data-bx]").forEach(function(b){b.onclick=function(){delete BC()[b.dataset.bx];saveMeta();render()}});
+  $("#bkd").onclick=dlBackup;$("#bkr").onclick=function(){$("#bkf").click()};$("#bkf").onchange=function(){if(this.files[0])restoreBackup(this.files[0])};
   $("#fbs").onclick=function(){var t=$("#fb").value.trim();try{LS.s(P+"fb",t?JSON.parse(t):null);location.reload()}catch(e){alert("JSON غير صحيح")}};
   if($("#fbi"))$("#fbi").onclick=function(){if(confirm("سيكتب كميات الكتالوج الحالية للمنتجات التي ليس لها كمية بعد. متابعة؟"))initCloudStock().then(function(){alert("تم")})};
 }
