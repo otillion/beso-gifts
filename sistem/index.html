@@ -75,7 +75,7 @@ td input{padding:6px 8px;width:90px}.bar{display:flex;align-items:flex-end;gap:3
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="../data/catalog.js?v=41"></script><script src="../data/inventory.js"></script><script src="../data/sets.js"></script><script src="../data/ar.js?v=36"></script><script src="../data/en.js?v=36"></script><script src="../data/sysi18n.js?v=33"></script><script>window.POS_MODE="owner"</script><script src="config.js"></script>
+<script src="../data/catalog.js?v=42"></script><script src="../data/inventory.js"></script><script src="../data/sets.js"></script><script src="../data/ar.js?v=36"></script><script src="../data/en.js?v=36"></script><script src="../data/sysi18n.js?v=33"></script><script>window.POS_MODE="owner"</script><script src="config.js"></script>
 <script>
 var MODE=window.POS_MODE||'shop',P=MODE+'_',IS_OWN=MODE==='owner';
 /* ===== helpers ===== */
@@ -137,12 +137,28 @@ function voidSale(sale){ /* returns goods to stock */
   sale.void=true;sale.lines.forEach(function(l){if(l.vid)S.stock[l.vid]=qty(l.vid)+l.qty});localSave();return Promise.resolve()}
 function initCloudStock(){var b=db.batch();ITEMS.forEach(function(i){if(S.stock[i.vid]==null)b.set(db.collection("stock").doc(i.vid),{q:i.stock0})});return b.commit()}
 
+function migrateLocal(){
+  if(LS.g(P+"migrated",false))return;
+  var sp=LS.g(P+"sp",{})||{},st=LS.g(P+"stock",{})||{},pi=LS.g(P+"pinfo",{})||{},it=LS.g(P+"items",{})||{},sl=LS.g(P+"sales",[])||[],ex=LS.g(P+"exp",[])||[],me=LS.g(P+"meta",null);
+  var ops=[],k;
+  var ids={};Object.keys(st).forEach(function(x){ids[x]=1});Object.keys(sp).forEach(function(x){ids[x]=1});
+  Object.keys(ids).forEach(function(v){var d={};if(st[v]!=null)d.q=st[v];if(sp[v]!=null)d.p=sp[v];ops.push([db.collection("stock").doc(v),d])});
+  Object.keys(pi).forEach(function(p){ops.push([db.collection("pinfo").doc(p),pi[p]])});
+  Object.keys(it).forEach(function(v){ops.push([db.collection(IS_OWN?"items_owner":"items_shop").doc(v),it[v]])});
+  sl.forEach(function(s){if(s&&s.id)ops.push([db.collection(IS_OWN?"sales_site":"sales_shop").doc(s.id),s])});
+  ex.forEach(function(e){if(e&&e.id)ops.push([db.collection("expenses").doc(e.id),e])});
+  if(me)ops.push([db.collection("meta").doc(MODE),me]);
+  if(!ops.length){LS.s(P+"migrated",1);return}
+  var chain=Promise.resolve();
+  for(var i=0;i<ops.length;i+=400){(function(part){chain=chain.then(function(){var b=db.batch();part.forEach(function(o){b.set(o[0],o[1],{merge:true})});return b.commit()})})(ops.slice(i,i+400))}
+  chain.then(function(){LS.s(P+"migrated",1);toast("تم نقل بياناتك السابقة للسحابة ("+ops.length+")")}).catch(function(e){alert("تعذر نقل البيانات القديمة: "+e.message)});
+}
 function startData(){
   if(FB&&FB.apiKey&&window.firebase){
     try{firebase.initializeApp(FB)}catch(e){}
     db=firebase.firestore();var auth=firebase.auth();
     var cred=LS.g(P+"cred",null);
-    var go=function(){S.cloud=true;
+    var go=function(){S.cloud=true;migrateLocal();
       db.collection("stock").onSnapshot(function(s){s.forEach(function(d){var x=d.data();if(x.q!=null)S.stock[d.id]=x.q;if(x.p!=null)S.sp[d.id]=x.p});S.ready=true;refresh()});
       if(IS_OWN)db.collection("items_shop").onSnapshot(function(s){s.forEach(function(d){S.shopItems[d.id]=d.data()});autoPrice();refresh()});
       db.collection("pinfo").onSnapshot(function(s){s.forEach(function(d){S.pinfo[d.id]=d.data()});refresh()});
