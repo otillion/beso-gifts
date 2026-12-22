@@ -99,7 +99,7 @@ function imgSrc(x){return /^data:|^https?:/.test(x)?x:'../'+x}
 var BY={},PROD={};ITEMS.forEach(function(i){BY[i.vid]=i;Object.defineProperty(i,'site',{get:function(){var x=S.sp[i.vid];return x!=null?x:i.site0}})});CAT.products.forEach(function(p){PROD[p.id]=p});
 
 /* ===== data layer: Firestore if configured, else this-device demo mode ===== */
-var S={sp:{},pinfo:{},stock:{},items:{},sales:[],exp:[],meta:{capital:0,pinShop:"1111",pinOwner:"2222",firm:"",vkn:"",addr:"",tel:""},cloud:false,ready:false};
+var S={shopItems:{},sp:{},pinfo:{},stock:{},items:{},sales:[],exp:[],meta:{capital:0,pinShop:"1111",pinOwner:"2222",firm:"",vkn:"",addr:"",tel:""},cloud:false,ready:false};
 var FB=window.POS_FB||LS.g(P+"fb",null),db=null,authUser=null;
 function localLoad(){S.sp=LS.g(P+"sp",{});S.pinfo=LS.g(P+"pinfo",{});setTimeout(function(){materialize();render()},0);S.stock=LS.g(P+"stock",{});S.items=LS.g(P+"items",{});S.sales=LS.g(P+"sales",[]);S.exp=LS.g(P+"exp",[]);var m=LS.g(P+"meta",null);if(m)for(var k in m)S.meta[k]=m[k]}
 function localSave(){LS.s(P+"sp",S.sp);LS.s(P+"pinfo",S.pinfo);LS.s(P+"stock",S.stock);LS.s(P+"items",S.items);LS.s(P+"sales",S.sales);LS.s(P+"exp",S.exp);LS.s(P+"meta",S.meta)}
@@ -113,6 +113,11 @@ function addProdLocal(pid,o){if(PROD[pid])return;var vid=pid+"-v1",img=o.img||"i
   var p={id:pid,slug:pid,name:o.name||"منتج جديد",cat:o.cat||CAT.categories[0].id,desc:o.desc||"",online:o.online!==false,themes:[],images:[{src:img,bg:null}],variants:[{id:vid,label:"",images:[{src:img,bg:null}],sku:o.sku||"",price:0,stock:0,cost:null}],isNew:true};
   CAT.products.unshift(p);PROD[pid]=p;var it={vid:vid,pid:pid,vlabel:"",name:p.name,cat:p.cat,sku:p.variants[0].sku,site0:0,stock0:0,cost0:0,img:/^data:/.test(img)?img:"../"+img,hay:tl(p.name)};
   Object.defineProperty(it,'site',{get:function(){var x=S.sp[vid];return x!=null?x:it.site0}});ITEMS.unshift(it);BY[vid]=it}
+/* auto capital/price (owner): capital = father's cost x (1+markup%), site price = capital x multiplier; skipped for items the owner edited by hand */
+function r2(x){return Math.round(x*100)/100}
+function autoPrice(){if(!IS_OWN)return;var mk=Number(S.meta.markup!=null?S.meta.markup:20),mu=Number(S.meta.mult!=null?S.meta.mult:2);
+ ITEMS.forEach(function(i){var sc=S.shopItems[i.vid],it=S.items[i.vid];if(!sc||!(Number(sc.cost)>0)||(it&&it.manual))return;
+  var c=r2(Number(sc.cost)*(1+mk/100)),p=r2(c*mu);if(!it||it.cost!==c)setItem(i.vid,{cost:c});if(S.sp[i.vid]!==p)setSitePrice(i.vid,p)})}
 function LIVE(){var h=S.meta.hid;return h?ITEMS.filter(function(i){return!h[i.pid]}):ITEMS}
 function applyOv(){var pn=S.meta.pn||{};ITEMS.forEach(function(i){if(i.n0==null){i.n0=i.name;i.h0=i.hay}var b0=i.vlabel?i.n0.slice(0,i.n0.length-(" · "+i.vlabel).length):i.n0,b=pn[i.pid]||b0;i.name=b+(i.vlabel?" · "+i.vlabel:"");i.hay=pn[i.pid]?i.h0+" "+tl(b):i.h0})}
 function materialize(){Object.keys(S.pinfo).forEach(function(k){var o=S.pinfo[k];if(o&&o.isNew)addProdLocal(k,o)});if(!IS_OWN)applyOv();applyRv()}
@@ -139,6 +144,7 @@ function startData(){
     var cred=LS.g(P+"cred",null);
     var go=function(){S.cloud=true;
       db.collection("stock").onSnapshot(function(s){s.forEach(function(d){var x=d.data();if(x.q!=null)S.stock[d.id]=x.q;if(x.p!=null)S.sp[d.id]=x.p});S.ready=true;refresh()});
+      if(IS_OWN)db.collection("items_shop").onSnapshot(function(s){s.forEach(function(d){S.shopItems[d.id]=d.data()});autoPrice();refresh()});
       db.collection("pinfo").onSnapshot(function(s){s.forEach(function(d){S.pinfo[d.id]=d.data()});refresh()});
       db.collection(IS_OWN?"items_owner":"items_shop").onSnapshot(function(s){s.forEach(function(d){S.items[d.id]=d.data()});refresh()});
       db.collection(IS_OWN?"sales_site":"sales_shop").orderBy("t","desc").limit(3000).onSnapshot(function(s){S.sales=s.docs.map(function(d){return d.data()});refresh()});
@@ -235,9 +241,9 @@ function editProd(pid,host){
   $("#en",ov).onchange=function(){setPinfo(pid,{name:this.value});toast("تم حفظ الاسم")};
   $("#ed",ov).onchange=function(){setPinfo(pid,{desc:this.value});toast("تم حفظ الوصف")};
   $("#eo",ov).onchange=function(){setPinfo(pid,{online:this.checked});toast(this.checked?"المنتج ظاهر الآن":"تم إخفاء المنتج")};
-  ov.querySelectorAll("[data-vp]").forEach(function(i){i.onchange=function(){setSitePrice(i.dataset.vp,Number(i.value)||0);toast("تم حفظ السعر")}});
+  ov.querySelectorAll("[data-vp]").forEach(function(i){i.onchange=function(){setItem(i.dataset.vp,{manual:true});setSitePrice(i.dataset.vp,Number(i.value)||0);toast("تم حفظ السعر")}});
   ov.querySelectorAll("[data-vq]").forEach(function(i){i.onchange=function(){setStock(i.dataset.vq,Number(i.value)||0);toast("تم حفظ الكمية")}});
-  ov.querySelectorAll("[data-vc]").forEach(function(i){i.onchange=function(){setItem(i.dataset.vc,{cost:i.value===""?null:Number(i.value)});toast("تم حفظ التكلفة")}});
+  ov.querySelectorAll("[data-vc]").forEach(function(i){i.onchange=function(){setItem(i.dataset.vc,{manual:true,cost:i.value===""?null:Number(i.value)});toast("تم حفظ التكلفة")}});
   $("#ep",ov).onclick=function(){var v=Number($("#ea",ov).value);if(!v)return;p.variants.forEach(function(x){setSitePrice(x.id,v)});ov.querySelectorAll("[data-vp]").forEach(function(i){i.value=v});toast("تم تطبيق السعر")};
 }
 
@@ -328,10 +334,10 @@ function vStok(m){
   m.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){bump(b.dataset.m,-1)}});
   m.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){bump(b.dataset.p,1)}});
   m.querySelectorAll("[data-q]").forEach(function(i){i.onchange=function(){setStock(i.dataset.q,Number(i.value)||0)}});
-  m.querySelectorAll("[data-gc],[data-gs]").forEach(function(i){i.onchange=function(){var isC=i.dataset.gc!=null,pid=isC?i.dataset.gc:i.dataset.gs,g=groups.filter(function(x){return x.pid===pid})[0];if(!g||i.value==="")return;var n=Number(i.value);if(!(n>=0))return;g.items.forEach(function(it){if(isC)setItem(it.vid,{cost:n});else if(IS_OWN)setSitePrice(it.vid,n);else setItem(it.vid,{shop:n})});toast("طُبّق على "+g.items.length+" أنواع");setTimeout(function(){vStok(m)},0)}});
-  m.querySelectorAll("[data-c]").forEach(function(i){i.onchange=function(){setItem(i.dataset.c,{cost:i.value===""?null:Number(i.value)});setTimeout(function(){vStok(m)},0)}});
+  m.querySelectorAll("[data-gc],[data-gs]").forEach(function(i){i.onchange=function(){var isC=i.dataset.gc!=null,pid=isC?i.dataset.gc:i.dataset.gs,g=groups.filter(function(x){return x.pid===pid})[0];if(!g||i.value==="")return;var n=Number(i.value);if(!(n>=0))return;g.items.forEach(function(it){if(isC)setItem(it.vid,{manual:true,cost:n});else if(IS_OWN){setItem(it.vid,{manual:true});setSitePrice(it.vid,n)}else setItem(it.vid,{shop:n})});toast("طُبّق على "+g.items.length+" أنواع");setTimeout(function(){vStok(m)},0)}});
+  m.querySelectorAll("[data-c]").forEach(function(i){i.onchange=function(){setItem(i.dataset.c,{manual:IS_OWN?true:undefined,cost:i.value===""?null:Number(i.value)});setTimeout(function(){vStok(m)},0)}});
   m.querySelectorAll("[data-s]").forEach(function(i){i.onchange=function(){setItem(i.dataset.s,{shop:i.value===""?null:Number(i.value)});setTimeout(function(){vStok(m)},0)}});
-  m.querySelectorAll("[data-sp]").forEach(function(i){i.onchange=function(){setSitePrice(i.dataset.sp,Number(i.value)||0);setTimeout(function(){vStok(m)},0)}});
+  m.querySelectorAll("[data-sp]").forEach(function(i){i.onchange=function(){setItem(i.dataset.sp,{manual:true});setSitePrice(i.dataset.sp,Number(i.value)||0);setTimeout(function(){vStok(m)},0)}});
 }
 
 
