@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#E40981"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#E40981"><meta name="robots" content="noindex,nofollow"><script>if(window.top!==window.self){window.top.location=window.self.location}</script>
 <title>Parti Yolda · نظام المحل</title>
 <link rel="manifest" href="manifest.json">
 <style>
@@ -170,7 +170,7 @@ function startData(){
   if(FB&&FB.apiKey&&window.firebase){
     try{firebase.initializeApp(FB)}catch(e){}
     db=firebase.firestore();var auth=firebase.auth();
-    var cred=LS.g(P+"cred",null);
+    var cred=null;LS.s(P+"cred",null);
     var go=function(){S.cloud=true;migrateLocal();setTimeout(autoBackup,8000);
       db.collection("stock").onSnapshot(function(s){s.forEach(function(d){var x=d.data();if(x.q!=null)S.stock[d.id]=x.q;if(x.p!=null)S.sp[d.id]=x.p});S.ready=true;refresh()});
       db.collection("pinfo").onSnapshot(function(s){s.forEach(function(d){S.pinfo[d.id]=d.data()});refresh()});
@@ -191,7 +191,7 @@ var OWN=function(){return IS_OWN};
 function render(){
   var a=$("#app");
   if(ST.needLogin){a.innerHTML='<div class="lock card"><h2 style="color:var(--pink)">Parti Yolda</h2><p>أدخل كلمة السر</p><input id="lp" type="password" style="text-align:left;letter-spacing:0;font-size:1.1rem" dir="ltr" autofocus><br><br><button id="lg" style="width:100%">دخول</button></div>';
-    var dl=function(){var e=FIXED_EMAIL,p=$("#lp").value;if(!p)return;firebase.auth().signInWithEmailAndPassword(e,p).then(function(){LS.s(P+"cred",{e:e,p:p});ST.needLogin=false}).catch(function(x){alert("كلمة السر غير صحيحة");$("#lp").value=""})};
+    var dl=function(){var e=FIXED_EMAIL,p=$("#lp").value;if(!p)return;firebase.auth().signInWithEmailAndPassword(e,p).then(function(){ST.needLogin=false}).catch(function(x){alert("كلمة السر غير صحيحة");$("#lp").value=""})};
     $("#lg").onclick=dl;$("#lp").onkeydown=function(e){if(e.key==="Enter")dl()};return}
   if(!ST.role){a.innerHTML='<div class="lock card"><h2 style="color:var(--pink)">Parti Yolda</h2><p>أدخل الرمز السري</p><input id="pin" type="password" inputmode="numeric" maxlength="8" autofocus><br><br><button id="pk" style="width:100%">دخول</button>'+''+'</div>';
     var ok=function(){var p=$("#pin").value;if(p===String(IS_OWN?S.meta.pinOwner:S.meta.pinShop))ST.role=MODE;else{alert("رمز خاطئ");return}LS.s(P+"role",ST.role);render()};
