@@ -119,7 +119,8 @@ function materialize(){Object.keys(S.pinfo).forEach(function(k){var o=S.pinfo[k]
 function pName(p){var o=S.pinfo[p.id];return o&&o.name?o.name:p.name}function pDesc(p){var o=S.pinfo[p.id];return o&&o.desc!=null?o.desc:(p.desc||"")}function pOnline(p){var o=S.pinfo[p.id];return o&&o.online!=null?o.online:!!p.online}
 function isNP(i){return i.np&&!(S.items[i.vid]&&S.items[i.vid].priced)}
 function NPC(){return LIVE().filter(isNP).length}
-function setItem(vid,patch){if(patch&&("cost" in patch||"shop" in patch||patch.manual))patch=Object.assign({priced:true},patch);S.items[vid]=Object.assign({},S.items[vid],patch);if(S.cloud)db.collection(IS_OWN?"items_owner":"items_shop").doc(vid).set(S.items[vid],{merge:true});else localSave()}
+function autoSite(vid,cost){var c=Number(cost);if(!IS_OWN&&c>0){var p=Math.round(c*1.2*2*100)/100;S.sp[vid]=p;if(S.cloud)db.collection("stock").doc(vid).set({p:p},{merge:true})}}
+function setItem(vid,patch){if(patch&&!IS_OWN&&patch.cost!=null)autoSite(vid,patch.cost);if(patch&&("cost" in patch||"shop" in patch||patch.manual))patch=Object.assign({priced:true},patch);S.items[vid]=Object.assign({},S.items[vid],patch);if(S.cloud)db.collection(IS_OWN?"items_owner":"items_shop").doc(vid).set(S.items[vid],{merge:true});else localSave()}
 function saveMeta(){if(S.cloud)db.collection("meta").doc(MODE).set(S.meta);else localSave()}
 function addExpense(e){if(S.cloud)db.collection("expenses").doc(e.id).set(e);else{S.exp.push(e);localSave()}}
 function delExpense(id){if(S.cloud)db.collection("expenses").doc(id).delete();else{S.exp=S.exp.filter(function(x){return x.id!==id});localSave()}}
