@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#E40981"><meta name="robots" content="noindex,nofollow"><script>if(window.top!==window.self){window.top.location=window.self.location}</script>
+<meta name="theme-color" content="#E40981"><meta name="robots" content="noindex">
 <title>Parti Yolda · نظام المحل</title>
 <link rel="manifest" href="manifest.json">
 <style>
@@ -75,7 +75,7 @@ td input{padding:6px 8px;width:90px}.bar{display:flex;align-items:flex-end;gap:3
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="../data/catalog.js?v=43"></script><script src="../data/inventory.js"></script><script src="../data/sets.js"></script><script src="../data/ar.js?v=36"></script><script src="../data/en.js?v=36"></script><script src="../data/sysi18n.js?v=33"></script><script>window.POS_MODE="shop"</script><script src="config.js"></script>
+<script src="../data/catalog.js?v=45"></script><script src="../data/inventory.js"></script><script src="../data/sets.js"></script><script src="../data/ar.js?v=37"></script><script src="../data/en.js?v=37"></script><script src="../data/sysi18n.js?v=33"></script><script>window.POS_MODE="shop"</script><script src="config.js"></script>
 <script>
 var MODE=window.POS_MODE||'shop',P=MODE+'_',IS_OWN=MODE==='owner';
 /* ===== helpers ===== */
@@ -94,7 +94,7 @@ CAT.products.forEach(function(p){p.nameTr=p.name;p.name=A.n[p.name]||p.name;(p.v
 var catName={};CAT.categories.forEach(function(c){catName[c.id]=c.name});
 var ITEMS=[];CAT.products.forEach(function(p){var po=(INV.prod||{})[p.id];if(po)for(var k in po)if(k!=="id")p[k]=po[k];(p.variants||[]).forEach(function(v){var o=(INV.v||{})[v.id]||{};
  var img=(v.images&&v.images[0]&&v.images[0].src)||(p.images&&p.images[0]&&p.images[0].src)||"img/logo.webp";
- ITEMS.push({vid:v.id,pid:p.id,vlabel:v.label||"",name:p.name+(v.label?" · "+v.label:""),cat:p.cat,sku:v.sku||"",site0:Number(o.price!=null?o.price:v.price)||0,stock0:Number(o.stock!=null?o.stock:v.stock)||0,cost0:v.cost||0,img:(/^data:/.test(img)?img:"../"+img),tr:(p.nameTr||p.name)+(v.labelTr?" · "+v.labelTr:""),hay:tl(p.name+" "+(p.nameTr||"")+" "+(v.label||"")+" "+(v.labelTr||"")+" "+(v.sku||""))})})});
+ ITEMS.push({vid:v.id,pid:p.id,np:!!v.np,vlabel:v.label||"",name:p.name+(v.label?" · "+v.label:""),cat:p.cat,sku:v.sku||"",site0:Number(o.price!=null?o.price:v.price)||0,stock0:Number(o.stock!=null?o.stock:v.stock)||0,cost0:v.cost||0,img:(/^data:/.test(img)?img:"../"+img),tr:(p.nameTr||p.name)+(v.labelTr?" · "+v.labelTr:""),hay:tl(p.name+" "+(p.nameTr||"")+" "+(v.label||"")+" "+(v.labelTr||"")+" "+(v.sku||""))})})});
 function imgSrc(x){return /^data:|^https?:/.test(x)?x:'../'+x}
 var BY={},PROD={};ITEMS.forEach(function(i){BY[i.vid]=i;Object.defineProperty(i,'site',{get:function(){var x=S.sp[i.vid];return x!=null?x:i.site0}})});CAT.products.forEach(function(p){PROD[p.id]=p});
 
@@ -117,7 +117,9 @@ function LIVE(){var h=S.meta.hid;return h?ITEMS.filter(function(i){return!h[i.pi
 function applyOv(){var pn=S.meta.pn||{};ITEMS.forEach(function(i){if(i.n0==null){i.n0=i.name;i.h0=i.hay}var b0=i.vlabel?i.n0.slice(0,i.n0.length-(" · "+i.vlabel).length):i.n0,b=pn[i.pid]||b0;i.name=b+(i.vlabel?" · "+i.vlabel:"");i.hay=pn[i.pid]?i.h0+" "+tl(b):i.h0})}
 function materialize(){Object.keys(S.pinfo).forEach(function(k){var o=S.pinfo[k];if(o&&o.isNew)addProdLocal(k,o)});if(!IS_OWN)applyOv();applyRv()}
 function pName(p){var o=S.pinfo[p.id];return o&&o.name?o.name:p.name}function pDesc(p){var o=S.pinfo[p.id];return o&&o.desc!=null?o.desc:(p.desc||"")}function pOnline(p){var o=S.pinfo[p.id];return o&&o.online!=null?o.online:!!p.online}
-function setItem(vid,patch){S.items[vid]=Object.assign({},S.items[vid],patch);if(S.cloud)db.collection(IS_OWN?"items_owner":"items_shop").doc(vid).set(S.items[vid],{merge:true});else localSave()}
+function isNP(i){return i.np&&!(S.items[i.vid]&&S.items[i.vid].priced)}
+function NPC(){return LIVE().filter(isNP).length}
+function setItem(vid,patch){if(patch&&("cost" in patch||"shop" in patch||patch.manual))patch=Object.assign({priced:true},patch);S.items[vid]=Object.assign({},S.items[vid],patch);if(S.cloud)db.collection(IS_OWN?"items_owner":"items_shop").doc(vid).set(S.items[vid],{merge:true});else localSave()}
 function saveMeta(){if(S.cloud)db.collection("meta").doc(MODE).set(S.meta);else localSave()}
 function addExpense(e){if(S.cloud)db.collection("expenses").doc(e.id).set(e);else{S.exp.push(e);localSave()}}
 function delExpense(id){if(S.cloud)db.collection("expenses").doc(id).delete();else{S.exp=S.exp.filter(function(x){return x.id!==id});localSave()}}
@@ -170,7 +172,7 @@ function startData(){
   if(FB&&FB.apiKey&&window.firebase){
     try{firebase.initializeApp(FB)}catch(e){}
     db=firebase.firestore();var auth=firebase.auth();
-    var cred=null;LS.s(P+"cred",null);
+    var cred=LS.g(P+"cred",null);
     var go=function(){S.cloud=true;migrateLocal();setTimeout(autoBackup,8000);
       db.collection("stock").onSnapshot(function(s){s.forEach(function(d){var x=d.data();if(x.q!=null)S.stock[d.id]=x.q;if(x.p!=null)S.sp[d.id]=x.p});S.ready=true;refresh()});
       db.collection("pinfo").onSnapshot(function(s){s.forEach(function(d){S.pinfo[d.id]=d.data()});refresh()});
@@ -191,12 +193,12 @@ var OWN=function(){return IS_OWN};
 function render(){
   var a=$("#app");
   if(ST.needLogin){a.innerHTML='<div class="lock card"><h2 style="color:var(--pink)">Parti Yolda</h2><p>أدخل كلمة السر</p><input id="lp" type="password" style="text-align:left;letter-spacing:0;font-size:1.1rem" dir="ltr" autofocus><br><br><button id="lg" style="width:100%">دخول</button></div>';
-    var dl=function(){var e=FIXED_EMAIL,p=$("#lp").value;if(!p)return;firebase.auth().signInWithEmailAndPassword(e,p).then(function(){ST.needLogin=false}).catch(function(x){alert("كلمة السر غير صحيحة");$("#lp").value=""})};
+    var dl=function(){var e=FIXED_EMAIL,p=$("#lp").value;if(!p)return;firebase.auth().signInWithEmailAndPassword(e,p).then(function(){LS.s(P+"cred",{e:e,p:p});ST.needLogin=false}).catch(function(x){alert("كلمة السر غير صحيحة");$("#lp").value=""})};
     $("#lg").onclick=dl;$("#lp").onkeydown=function(e){if(e.key==="Enter")dl()};return}
   if(!ST.role){a.innerHTML='<div class="lock card"><h2 style="color:var(--pink)">Parti Yolda</h2><p>أدخل الرمز السري</p><input id="pin" type="password" inputmode="numeric" maxlength="8" autofocus><br><br><button id="pk" style="width:100%">دخول</button>'+''+'</div>';
     var ok=function(){var p=$("#pin").value;if(p===String(IS_OWN?S.meta.pinOwner:S.meta.pinShop))ST.role=MODE;else{alert("رمز خاطئ");return}LS.s(P+"role",ST.role);render()};
     $("#pk").onclick=ok;$("#pin").onkeydown=function(e){if(e.key==="Enter")ok()};return}
-  var tabs=[];if(IS_OWN)tabs.push(["prod","🏷️ المنتجات"]);if(!IS_OWN)tabs.push(["kasa","🛒 البيع"]);tabs.push(["stok","📦 المخزون"],["coll","🎁 الكولكشنز"],["rapor","📊 التقرير"],["fat","🧾 الفواتير"]);
+  var tabs=[];if(IS_OWN)tabs.push(["prod","🏷️ المنتجات"]);if(!IS_OWN)tabs.push(["kasa","🛒 البيع"]);tabs.push(["stok","📦 المخزون"+(NPC()?" 🆕"+NPC():"")],["coll","🎁 الكولكشنز"],["rapor","📊 التقرير"],["fat","🧾 الفواتير"]);
   if(IS_OWN)tabs.push(["gider","💸 المصاريف والمال"]);tabs.push(["ayar","⚙️ الإعدادات"]);
   var h='<header><b>Parti Yolda</b><span class="pill">'+(IS_OWN?"نظام الموقع · المالك":"نظام المحل")+'</span>'+(S.cloud?'<span class="pill" style="background:#DCFCE7;color:var(--ok)">● متصل بالموقع</span>':'<span class="mode">وضع تجريبي (غير مربوط)</span>')+'<span class="sp"></span><button class="ln sm" id="out">خروج</button></header>';
   h+='<div class="tabs">'+tabs.map(function(t){return '<button data-t="'+t[0]+'" class="'+(ST.tab===t[0]?"on":"")+'">'+t[1]+'</button>'}).join("")+'</div><main id="mn"></main>';
@@ -318,7 +320,7 @@ function vStok(m){
   var q=tl(ST.sq||""),sc=ST.sc||"";
   var base=LIVE().filter(function(i){return!q||i.hay.indexOf(q)>-1});
   var cnt={},lowc={};base.forEach(function(i){cnt[i.cat]=(cnt[i.cat]||0)+1;if(qty(i.vid)<=3)lowc[i.cat]=(lowc[i.cat]||0)+1});
-  var list=base.filter(function(i){return(!sc||i.cat===sc)&&(!ST.sf||(ST.sf==="low"?qty(i.vid)<=3:ST.sf==="zero"?qty(i.vid)<=0:true))});if(ST.sf==="asc")list=list.slice().sort(function(a,b){return qty(a.vid)-qty(b.vid)});
+  var list=base.filter(function(i){return(!sc||i.cat===sc)&&(!ST.sf||(ST.sf==="low"?qty(i.vid)<=3:ST.sf==="zero"?qty(i.vid)<=0:ST.sf==="new"?isNP(i):true))});if(ST.sf==="asc")list=list.slice().sort(function(a,b){return qty(a.vid)-qty(b.vid)});
   var low=LIVE().filter(function(i){return qty(i.vid)<=3}).length;
   var vc=0,vs=0;LIVE().forEach(function(i){var n=Math.max(0,qty(i.vid));vc+=n*costOf(i.vid);vs+=n*(IS_OWN?i.site:shopPrice(i.vid))});
   var chips='<button data-sc="" class="'+(sc===""?"on":"")+'">الكل ('+base.length+')</button>'+CAT.categories.filter(function(c){return cnt[c.id]}).map(function(c){return '<button data-sc="'+c.id+'" class="'+(sc===c.id?"on":"")+'">'+esc(c.name)+' ('+cnt[c.id]+(lowc[c.id]?' · ⚠'+lowc[c.id]:'')+')</button>'}).join("");
@@ -328,7 +330,7 @@ function vStok(m){
     var c=same(function(i){return costOf(i.vid)||0}),p=same(function(i){return IS_OWN?i.site:shopPrice(i.vid)});
     return '<div class="gall" onclick="event.stopPropagation()">'+(IS_OWN?'':'<button class="bcb ln" data-ed="'+g.pid+'">✏️ تعديل</button>')+'<label>رأس المال للكل ₺ <input type="number" inputmode="decimal" step="0.01" data-gc="'+g.pid+'" value="'+(c||"")+'" placeholder="'+(c==null?"مختلف":"0")+'"></label><label>سعر البيع للكل ₺ <input type="number" inputmode="decimal" step="0.01" data-gs="'+g.pid+'" value="'+(p||"")+'" placeholder="'+(p==null?"مختلف":"0")+'"></label></div>'}
   function vrow(i,sub){var s=qty(i.vid),c=costOf(i.vid),p=IS_OWN?i.site:shopPrice(i.vid),mg=(c>0&&p>0)?Math.round((p-c)/p*100):null;
-    return '<tr class="'+(sub?'sv':'')+(s<=3?' lw':'')+'"><td><div class="pn"><img class="th" loading="lazy" src="'+i.img+'" alt="" data-zi="'+i.vid+'"><div><b>'+esc(sub?(i.vlabel||i.name):i.name)+'</b><div class="note">'+(!sub&&i.tr!==i.name?esc(i.tr)+' · ':'')+esc(i.sku)+(!sub&&S.meta.pt&&S.meta.pt[i.pid]?' · 📝 '+esc(S.meta.pt[i.pid]):'')+'</div>'+bcBtn(i.vid)+(IS_OWN||sub?'':'<button class="bcb ln" data-ed="'+i.pid+'">✏️ تعديل</button>')+'</div></div></td>'
+    return '<tr class="'+(sub?'sv':'')+(s<=3?' lw':'')+'"><td><div class="pn"><img class="th" loading="lazy" src="'+i.img+'" alt="" data-zi="'+i.vid+'"><div><b>'+esc(sub?(i.vlabel||i.name):i.name)+'</b>'+(isNP(i)?' <span class="pill v">🆕 غير مسعّر</span>':'')+'<div class="note">'+(!sub&&i.tr!==i.name?esc(i.tr)+' · ':'')+esc(i.sku)+(!sub&&S.meta.pt&&S.meta.pt[i.pid]?' · 📝 '+esc(S.meta.pt[i.pid]):'')+'</div>'+bcBtn(i.vid)+(IS_OWN||sub?'':'<button class="bcb ln" data-ed="'+i.pid+'">✏️ تعديل</button>')+'</div></div></td>'
      +'<td data-l="الكمية"><div class="qc"><button class="qb" data-m="'+i.vid+'">−</button><input type="number" inputmode="numeric" data-q="'+i.vid+'" value="'+s+'"><button class="qb" data-p="'+i.vid+'">+</button></div></td>'
      +'<td data-l="رأس المال ₺"><input type="number" inputmode="decimal" step="0.01" data-c="'+i.vid+'" value="'+(c||"")+'" placeholder="0"></td>'
      +'<td data-l="سعر البيع ₺">'+(IS_OWN?'<input type="number" inputmode="decimal" step="0.01" data-sp="'+i.vid+'" value="'+(p||"")+'">':'<input type="number" inputmode="decimal" step="0.01" data-s="'+i.vid+'" placeholder="'+i.site+'" value="'+(S.items[i.vid]&&S.items[i.vid].shop!=null?S.items[i.vid].shop:"")+'">')+'</td>'
@@ -337,12 +339,12 @@ function vStok(m){
     if(!sc&&ST.sf!=="asc"&&g.cat!==last){last=g.cat;h+='<tr class="gh"><td colspan="5">'+esc(catName[g.cat]||g.cat)+'</td></tr>'}
     if(g.items.length===1){h+=vrow(g.items[0],false);return}
     var open=ST.op[g.pid]!=null?ST.op[g.pid]:fil,tot=0,lw=0,f=g.items[0];g.items.forEach(function(i){var n=qty(i.vid);tot+=n;if(n<=3)lw++});
-    h+='<tr class="gp'+(lw?' lw':'')+'" data-gp="'+g.pid+'"><td colspan="5"><div class="pn"><img class="th" loading="lazy" src="'+f.img+'" alt="" data-zi="'+f.vid+'"><div><b>'+esc(gBase(f))+'</b><div class="note">'+g.items.length+' نوع · المجموع: <b>'+tot+'</b>'+(lw?' · ⚠ '+lw:'')+'</div>'+gAll(g)+'</div><span class="gpb">'+(open?'▴':'▾')+'</span></div></td></tr>';
+    h+='<tr class="gp'+(lw?' lw':'')+'" data-gp="'+g.pid+'"><td colspan="5"><div class="pn"><img class="th" loading="lazy" src="'+f.img+'" alt="" data-zi="'+f.vid+'"><div><b>'+esc(gBase(f))+'</b>'+(g.items.some(isNP)?' <span class="pill v">🆕 جديد</span>':'')+'<div class="note">'+g.items.length+' نوع · المجموع: <b>'+tot+'</b>'+(lw?' · ⚠ '+lw:'')+'</div>'+gAll(g)+'</div><span class="gpb">'+(open?'▴':'▾')+'</span></div></td></tr>';
     if(open)g.items.forEach(function(i){h+=vrow(i,true)});
   });
   m.innerHTML='<div class="card"><div class="row"><input class="g" id="ss" placeholder="🔍 بحث في المخزون" value="'+esc(ST.sq||"")+'"><span class="pill">'+low+' منتج مخزونه ≤ 3</span></div>'
    +'<div class="chips stk">'+chips+'</div>'
-   +'<div class="chips sf">'+[["","الكل"],["low","⚠ النواقص (≤3)"],["zero","نفد (0)"],["asc","↑ الأقل أولاً"]].map(function(x){return '<button data-sf="'+x[0]+'" class="'+(ST.sf===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'<button id="gopen">⊞ فتح الكل</button><button id="gclose">⊟ طي الكل</button><button id="intk" style="background:var(--pink);color:#fff">📥 إضافة للمخزون (باركود)</button><button id="addp">➕ إضافة منتج</button>'+(IS_OWN?'':'<button id="hidb">🚫 المخفية ('+Object.keys(S.meta.hid||{}).length+')</button>')+'<button id="shl">📋 قائمة النواقص</button><button id="stcsv">⬇ CSV</button></div>'
+   +'<div class="chips sf">'+[["","الكل"],["low","⚠ النواقص (≤3)"],["zero","نفد (0)"],["asc","↑ الأقل أولاً"],["new","🆕 جديد غير مسعّر ("+NPC()+")"]].map(function(x){return '<button data-sf="'+x[0]+'" class="'+(ST.sf===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'<button id="gopen">⊞ فتح الكل</button><button id="gclose">⊟ طي الكل</button><button id="intk" style="background:var(--pink);color:#fff">📥 إضافة للمخزون (باركود)</button><button id="addp">➕ إضافة منتج</button>'+(IS_OWN?'':'<button id="hidb">🚫 المخفية ('+Object.keys(S.meta.hid||{}).length+')</button>')+'<button id="shl">📋 قائمة النواقص</button><button id="stcsv">⬇ CSV</button></div>'
    +'<div class="row" style="gap:18px;margin:4px 0 8px"><span class="note">قيمة المخزون برأس المال: <b>'+money(vc)+'</b></span><span class="note">بسعر البيع: <b>'+money(vs)+'</b></span></div>'
    +'<p class="note">الكمية مشتركة بين نظام الموقع ونظام المحل. '+(IS_OWN?'رأس المال وسعر البيع هنا خاصان بك (سعر الموقع).':'رأس المال وسعر البيع هنا خاصان بالمحل.')+(S.cloud?'':' (وضع تجريبي على هذا الجهاز)')+'</p>'
    +'<div style="overflow:auto"><table class="stt"><tr><th>المنتج</th><th>الكمية</th><th>رأس المال ₺</th><th>سعر البيع ₺</th><th>الهامش</th></tr>'+h+'</table></div>'
