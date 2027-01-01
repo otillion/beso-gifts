@@ -39,18 +39,28 @@ try{ var LOC = JSON.parse(localStorage.getItem("beso_inv")||"null"); if(LOC && (
   });
 })();
 /* ---------- Shopify is the source of truth for price and sellable quantity (what checkout charges) ---------- */
+/* rows: [sku, product title, variant title, price, stock|null]. Some SKUs repeat (gold/silver), so titles decide. */
 var SHOP = window.__SHOP__ || null;
-if(SHOP && !Object.keys(SHOP).length) SHOP=null;
-function shopRow(v){ var m=/^p0*(\d+)-v(\d+)$/.exec(v.id||""); if(!m) return null; var k="BG-"+("00"+m[1]).slice(-3); return SHOP[k+"-"+m[2]] || (m[2]==="1" ? SHOP[k] : null) || null; }
+if(SHOP && !SHOP.length) SHOP=null;
+function norm(s){ return String(s||"").toLocaleUpperCase("tr").replace(/[\s\u00b7\/\-]+/g,""); }
+function indexRows(rows){ var m={}; rows.forEach(function(r){ (m[r[0]]=m[r[0]]||[]).push(r); }); return m; }
+function shopMatch(idx,p,v){
+  var c=idx[v.sku]||[]; if(c.length<2) return c[0]||null;
+  var d=c.filter(function(r){ return norm(r[2])===norm(v.label); });
+  if(d.length!==1) d=(d.length?d:c).filter(function(r){ return norm(r[1])===norm(p._n0||p.name); });
+  return d.length===1 ? d[0] : null;
+}
+var shopIdx = SHOP ? indexRows(SHOP) : null;
+CAT.products.forEach(function(p){ p._n0=p._n0||p.name; });
 function applyShop(){
   if(!SHOP) return;
+  C.discount={minPrice:100,p2:5,p3:10}; /* must stay equal to the automatic discounts in Shopify */
   CAT.products.forEach(function(p){
-    p.variants.forEach(function(v){ var s=shopRow(v); if(!s){ v.stock=0; return; } v.price=s[0]; if(s[1]!=null) v.stock=Math.max(0,Math.min(v.stock,s[1])); });
+    p.variants.forEach(function(v){ var s=shopMatch(shopIdx,p,v); if(!s){ v.stock=0; return; } v.price=s[3]; if(s[4]!=null) v.stock=Math.max(0,Math.min(v.stock,s[4])); });
     p.price=Math.min.apply(null,p.variants.map(function(v){return v.price;}));
   });
 }
 applyShop();
-if(SHOP) C.discount=null; /* checkout has no quantity discount, so none is shown */
 
 var byId = {}, bySlug = {};
 CAT.products.forEach(function(p){ byId[p.id]=p; bySlug[p.slug]=p; p._hay = trLower(p.name+" "+p.desc+" "+p.variants.map(function(v){return v.label;}).join(" ")); });
@@ -71,9 +81,13 @@ var listeners = [];
 function saveCart(){ lsSet("beso_cart", cart); listeners.forEach(function(f){ f(); }); }
 function discRate(price,q){ var d=C.discount; if(!d||price<d.minPrice) return 0; return q>=3?(d.p3||0):(q>=2?(d.p2||0):0); }
 function lineTotal(price,q,tierQty){ var r=discRate(price,tierQty||q); return Math.round(price*q*(100-r))/100; }
+/* In Shopify the quantity discount counts all eligible pieces in the cart together (a product is eligible if any variant reaches minPrice). */
+function eligible(p){ var d=C.discount; return !!d && p.variants.some(function(v){ return v.price>=d.minPrice; }); }
 function cartLines(){
-  var tot={}; cart.forEach(function(l){ tot[l.pid]=(tot[l.pid]||0)+l.qty; });
-  var out=[]; cart.forEach(function(l){ var p=byId[l.pid]; if(!p) return; var v=variantOf(p,l.vid); var off=discRate(v.price,tot[l.pid]); out.push({pid:p.id,vid:l.vid,qty:l.qty,p:p,v:v,off:off,full:v.price*l.qty,line:lineTotal(v.price,l.qty,tot[l.pid]),label:lineLabel(p,v,l.vid)}); }); return out;
+  var tot={}, all=0; cart.forEach(function(l){ tot[l.pid]=(tot[l.pid]||0)+l.qty; var p=byId[l.pid]; if(SHOP&&p&&eligible(p)) all+=l.qty; });
+  var out=[]; cart.forEach(function(l){ var p=byId[l.pid]; if(!p) return; var v=variantOf(p,l.vid);
+    var off = SHOP ? (eligible(p) ? discRate(C.discount.minPrice,all) : 0) : discRate(v.price,tot[l.pid]);
+    out.push({pid:p.id,vid:l.vid,qty:l.qty,p:p,v:v,off:off,full:v.price*l.qty,line:Math.round(v.price*l.qty*(100-off))/100,label:lineLabel(p,v,l.vid)}); }); return out;
 }
 function cartCount(){ return cart.reduce(function(a,l){return a+l.qty;},0); }
 function subtotal(){ return cartLines().reduce(function(a,l){return a+l.line;},0); }
@@ -228,6 +242,6 @@ window.addEventListener("hashchange", render);
 })();
 
 window.B = {CAT:CAT,C:C,$:$,$$:$$,esc:esc,money:money,lsGet:lsGet,lsSet:lsSet,trLower:trLower,byId:byId,bySlug:bySlug,catName:catName,themeName:themeName,visible:visible,variantOf:variantOf,totalStock:totalStock,prices:prices,colorFor:colorFor,
-  cartLines:cartLines,discRate:discRate,lineTotal:lineTotal,cartCount:cartCount,subtotal:subtotal,addToCart:addToCart,setQty:setQty,clearCart:clearCart,onCart:function(f){listeners.push(f);},zoneById:zoneById,lineLabel:lineLabel,deliveryFee:deliveryFee,
+  cartLines:cartLines,shopMatch:shopMatch,indexRows:indexRows,discRate:discRate,lineTotal:lineTotal,cartCount:cartCount,subtotal:subtotal,addToCart:addToCart,setQty:setQty,clearCart:clearCart,onCart:function(f){listeners.push(f);},zoneById:zoneById,lineLabel:lineLabel,deliveryFee:deliveryFee,
   INV:INV,API:API,toast:toast,flyTo:flyTo,confetti:confetti,reveal:reveal,icon:icon,balloon:balloon,route:route,go:go,render:render,closeAll:closeAll};
 })();
