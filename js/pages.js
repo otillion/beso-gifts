@@ -91,7 +91,7 @@ B.route(/^\/$/, function(){
   function htile(id,cls,tint){var p=hp(id); if(!p) return ""; return '<a class="ht '+cls+'" style="--tn:'+tint+'" href="#/urun/'+(p.slug||p.id)+'"><img src="'+p.images[0].src+'" alt="'+esc(p.name)+'" loading="eager"><span>'+esc(p.name)+'</span></a>';}
   var heroL=htile("p001","a","#FFE3F2")+htile("p047","b","#CFEBFF");
   var heroR=htile("p145","a","#FFF0C2")+htile("p111","b","#D7F3E3");
-  var colls=["orumcek","karlar","miki","unicorn","barbie","batman","besiktas","fenerbahce","galatasaray"].map(function(t,i){
+  var colls=["orumcek","karlar","unicorn","fenerbahce","galatasaray","besiktas","miki","barbie","batman"].map(function(t,i){
     var x=(window.__SETS__||[]).filter(function(z){return z.theme===t&&z.size==="orta";})[0]; if(!x) return "";
     var it=setItems(x), tot=0, ims=[], bl=[];
     it.forEach(function(u){ tot+=B.lineTotal(u.v.price,u.q); if(u.p.id==="p145"||u.p.id==="p145k") bl.push(u.img.src); else if(!u.img.bg&&ims.indexOf(u.img.src)<0) ims.push(u.img.src); });
@@ -221,6 +221,8 @@ function setItems(s){
 B.route(/^\/paketler$/, function(){
   var SETS=window.__SETS__||[], grp="Tümü", themes=[], sel={};
   SETS.forEach(function(s){ if(themes.indexOf(s.theme)<0) themes.push(s.theme); });
+  var FIRST=["orumcek","karlar","unicorn","fenerbahce","galatasaray","besiktas"], rank=function(t){ var i=FIRST.indexOf(t); return i<0?FIRST.length:i; };
+  themes.sort(function(a,b){ return rank(a)-rank(b); });
   function bySize(t,sz){ return SETS.filter(function(s){return s.theme===t&&s.size===sz;})[0]; }
   function cover(it){
     var ims=[]; it.forEach(function(x){ if(ims.length<4&&GEN.indexOf(x.p.id)<0&&x.p.id!=="p145"&&!x.img.bg&&ims.indexOf(x.img.src)<0) ims.push(x.img.src); });
