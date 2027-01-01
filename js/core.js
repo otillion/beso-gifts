@@ -5,7 +5,7 @@ var CAT = window.__CATALOG__, C = window.CFG;
 var $ = function(s, r){ return (r||document).querySelector(s); };
 var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
-function money(n){ return Math.round(n).toLocaleString("tr-TR") + " ₺"; }
+function money(n){ var r=Math.round(n*100)/100; return r.toLocaleString("tr-TR",{minimumFractionDigits:r%1?2:0,maximumFractionDigits:2}) + " ₺"; }
 function lsGet(k, d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function trLower(s){ return String(s).toLocaleLowerCase("tr-TR"); }
@@ -38,6 +38,20 @@ try{ var LOC = JSON.parse(localStorage.getItem("beso_inv")||"null"); if(LOC && (
     var po=INV.p&&INV.p[p.id]; if(po&&po.online!=null) p.online=!!po.online;
   });
 })();
+/* ---------- Shopify is the source of truth for price and sellable quantity (what checkout charges) ---------- */
+var SHOP = window.__SHOP__ || null;
+if(SHOP && !Object.keys(SHOP).length) SHOP=null;
+function shopRow(v){ var m=/^p0*(\d+)-v(\d+)$/.exec(v.id||""); if(!m) return null; var k="BG-"+("00"+m[1]).slice(-3); return SHOP[k+"-"+m[2]] || (m[2]==="1" ? SHOP[k] : null) || null; }
+function applyShop(){
+  if(!SHOP) return;
+  CAT.products.forEach(function(p){
+    p.variants.forEach(function(v){ var s=shopRow(v); if(!s){ v.stock=0; return; } v.price=s[0]; if(s[1]!=null) v.stock=Math.max(0,Math.min(v.stock,s[1])); });
+    p.price=Math.min.apply(null,p.variants.map(function(v){return v.price;}));
+  });
+}
+applyShop();
+if(SHOP) C.discount=null; /* checkout has no quantity discount, so none is shown */
+
 var byId = {}, bySlug = {};
 CAT.products.forEach(function(p){ byId[p.id]=p; bySlug[p.slug]=p; p._hay = trLower(p.name+" "+p.desc+" "+p.variants.map(function(v){return v.label;}).join(" ")); });
 var catName = {}; CAT.categories.forEach(function(c){ catName[c.id]=c.name; });
@@ -52,6 +66,7 @@ function colorFor(label){ var l=trLower(label); if(COLORS[l]) return COLORS[l]; 
 
 /* ---------- cart ---------- */
 var cart = lsGet("beso_cart", []);
+if(SHOP){ cart=cart.filter(function(l){ var p=byId[l.pid]; if(!p) return false; var v=variantOf(p,l.vid); if(v.stock<=0) return false; if(l.qty>v.stock) l.qty=v.stock; return true; }); lsSet("beso_cart",cart); }
 var listeners = [];
 function saveCart(){ lsSet("beso_cart", cart); listeners.forEach(function(f){ f(); }); }
 function discRate(price,q){ var d=C.discount; if(!d||price<d.minPrice) return 0; return q>=3?(d.p3||0):(q>=2?(d.p2||0):0); }
@@ -203,6 +218,7 @@ window.addEventListener("hashchange", render);
       p.variants.forEach(function(v){ var m=map[v.id]; if(m){ if(m.q!=null) v.stock=Math.max(0,m.q); if(m.p!=null&&m.p>0) v.price=m.p; n++; } });
       p.price=Math.min.apply(null,p.variants.map(function(v){return v.price;}));
     });
+    applyShop();
     cart=cart.filter(function(l){ var p=byId[l.pid]; if(!p||!p.online) return false; var v=variantOf(p,l.vid); if(v.stock<=0) return false; if(l.qty>v.stock) l.qty=v.stock; return true; }); return n; }
   function run(){
     Promise.all([pull("stock",null,function(id,fl){ map[id]={q:num(fl.q),p:num(fl.p)}; }), pull("pinfo",null,function(id,fl){ info[id]=fl; })])
