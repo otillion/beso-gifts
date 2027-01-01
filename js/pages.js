@@ -91,13 +91,16 @@ B.route(/^\/$/, function(){
   function htile(id,cls,tint){var p=hp(id); if(!p) return ""; return '<a class="ht '+cls+'" style="--tn:'+tint+'" href="#/urun/'+(p.slug||p.id)+'"><img src="'+p.images[0].src+'" alt="'+esc(p.name)+'" loading="eager"><span>'+esc(p.name)+'</span></a>';}
   var heroL=htile("p001","a","#FFE3F2")+htile("p047","b","#CFEBFF");
   var heroR=htile("p145","a","#FFF0C2")+htile("p111","b","#D7F3E3");
-  var colls=["orumcek","karlar","miki","unicorn","barbie","batman"].map(function(t,i){
+  var colls=["orumcek","karlar","miki","unicorn","barbie","batman","besiktas","fenerbahce","galatasaray"].map(function(t,i){
     var x=(window.__SETS__||[]).filter(function(z){return z.theme===t&&z.size==="orta";})[0]; if(!x) return "";
-    var pm=online(), tot=0, ims=[];
-    x.lines.forEach(function(l){ var p=pm.filter(function(q){return q.id===l.p;})[0]; if(!p) return; var v=p.variants.filter(function(w){return w.id===l.v;})[0]; if(v) tot+=B.lineTotal(v.price,l.q); if(l.p!=="p145"&&!p.images[0].bg&&ims.length<4&&ims.indexOf(p.images[0].src)<0) ims.push(p.images[0].src); });
+    var it=setItems(x), tot=0, ims=[], bl=[];
+    it.forEach(function(u){ tot+=B.lineTotal(u.v.price,u.q); if(u.p.id==="p145"||u.p.id==="p145k") bl.push(u.img.src); else if(!u.img.bg&&ims.indexOf(u.img.src)<0) ims.push(u.img.src); });
+    bl.forEach(function(src){ if(ims.indexOf(src)<0) ims.push(src); });
+    ims=ims.slice(0,4);
     if(ims.length<2) return "";
-    return '<a class="coll rv" style="--d:'+(i%3)*.07+'s" href="#/paketler"><div class="cv" style="--c:'+x.bg+'"><div class="collage n'+ims.length+'">'+ims.map(function(src){return '<i><img src="'+src+'" alt="" loading="lazy"></i>';}).join("")+'</div></div><h3>'+esc(x.themeName)+'</h3><p><b>'+money(tot)+'</b> · ~'+x.guests+' kişilik</p></a>';
+    return '<a class="coll rv" style="--d:'+(i%3)*.07+'s" href="#/paketler"><div class="cv" style="--c:'+x.bg+'"><div class="collage n'+ims.length+'">'+ims.map(function(src){return '<i><img src="'+src+'" alt="" loading="lazy"></i>';}).join("")+'</div></div><h3>'+esc(x.themeName)+'</h3><p><b>'+money(tot)+'</b><span> · ~'+x.guests+' kişilik</span></p></a>';
   }).join("");
+  var collCss='<style>@media(max-width:700px){.colls.c3{grid-template-columns:repeat(3,1fr);gap:16px 8px}.colls.c3 .cv{padding:5px;border-radius:14px}.colls.c3 .collage{gap:4px}.colls.c3 h3{font-size:.92rem;line-height:1.2;margin:8px 2px 2px}.colls.c3 p{font-size:.92rem;margin:0 2px}.colls.c3 p span{display:none}}</style>';
   var html=''
   +'<section class="hero"><div class="wrap hero-grid"><div>'
   +'<span class="eyebrow">Mersin\'in parti malzemeleri mağazası</span>'
@@ -110,7 +113,7 @@ B.route(/^\/$/, function(){
   +'<div class="marquee" aria-hidden="true"><div class="track">'+mqh+'</div></div>'
   +'<section class="sec"><div class="wrap">'+secHead("Kategoriler","Ne arıyorsunuz?","Tüm parti malzemeleri tek yerde.",["#/magaza","Tüm ürünler"])+'<div class="cat-row">'+cats+'</div></div></section>'
   +'<section class="sec sec-soft"><div class="wrap">'+secHead("Öne çıkanlar","Sepete atmaya hazır","Sık tercih edilen ürünlerden bir seçki.",["#/magaza","Hepsini gör"])+'<div class="grid">'+picks.map(ui.card).join("")+'</div></div></section>'
-  +(colls?'<section class="sec"><div class="wrap">'+secHead("Hazır koleksiyonlar","Tek dokunuşla tüm parti","Tema seçin, boyutu seçin, tüm set sepete eklensin.",["#/paketler","Tüm koleksiyonlar"])+'<div class="colls">'+colls+'</div></div></section>':'')
+  +(colls?'<section class="sec"><div class="wrap">'+secHead("Hazır koleksiyonlar","Tek dokunuşla tüm parti","Tema seçin, boyutu seçin, tüm set sepete eklensin.",["#/paketler","Tüm koleksiyonlar"])+collCss+'<div class="colls c3">'+colls+'</div></div></section>':'')
   +'<section class="sec"><div class="wrap">'+secHead("Nasıl çalışır?","3 adımda kapınızda","Hiç zorlanmadan, birkaç dokunuşla.")
   +'<div class="how"><div class="step rv"><span class="n">1</span><div class="ic">'+icon("gift")+'</div><h3>Ürünleri seçin</h3><p>Balon, tabak, mum, konfeti… Beğendiklerinizi sepete atın.</p></div><div class="step rv" style="--d:.1s"><span class="n">2</span><div class="ic">'+icon("card")+'</div><h3>Kartla ödeyin</h3><p>Adresinizi yazın, güvenli ödeme sayfasında kartınızla ödeyin.</p></div><div class="step rv" style="--d:.2s"><span class="n">3</span><div class="ic">'+icon("truck")+'</div><h3>Kapınızda</h3><p>Siparişiniz hazırlanıp motokuryeyle Mersin içinde 1–2 saat içinde size ulaşır.</p></div></div>'
   +'<div class="route rv"><svg viewBox="0 0 1180 80" preserveAspectRatio="none"><path d="M0,40 C200,0 340,80 560,40 S 900,0 1180,40"/></svg>'+scooter+'</div></div></section>'
