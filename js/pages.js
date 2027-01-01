@@ -208,11 +208,11 @@ B.route(/^\/urun\/([\w-]+)$/, function(m){
 });
 
 /* ================= COLLECTIONS (themed ready sets, 4 sizes) ================= */
-var GROUPS=["Tümü","Karakter","Kız","Erkek","Şık","1 Yaş"];
+var GROUPS=["Tümü","Karakter","Kız","Erkek","Taraftar","Özel Gün","Şık","1 Yaş"];
 var SIZES=[["mini","Mini"],["orta","Orta"],["buyuk","Büyük"],["mega","Mega"]];
 var GEN=["p094","p111","p106","p029","p028","p105","p034"];
 function setItems(s){
-  var out=[]; (s.lines||[]).forEach(function(l){ var p=B.byId&&B.byId[l.p]; if(!p) p=(B.CAT.products||[]).filter(function(x){return x.id===l.p;})[0]; if(!p||!p.online) return; var v=B.variantOf(p,l.v); if(!v||v.stock<=0) return; var q=Math.min(l.q,v.stock); var im=(v.images&&v.images[0])||p.images[0]; out.push({p:p,v:v,q:q,img:im}); });
+  var out=[]; (s.lines||[]).forEach(function(l){ var p=B.byId&&B.byId[l.p]; if(!p) p=(B.CAT.products||[]).filter(function(x){return x.id===l.p;})[0]; if(!p||!p.online) return; var v=B.variantOf(p,l.v), want=l.q; if(v&&v.stock<=0&&l.p==="p145k"){ var sp=B.byId.p145, sid="p145-v"+(parseInt(l.v.split("-v")[1],10)-1), sv=sp&&sp.variants.filter(function(x){return x.id===sid;})[0]; if(sv&&sv.stock>0){ p=sp; v=sv; want=l.q*100; } } if(!v||v.stock<=0) return; var q=Math.min(want,v.stock); var im=(v.images&&v.images[0])||p.images[0]; out.push({p:p,v:v,q:q,img:im}); });
   return out;
 }
 B.route(/^\/paketler$/, function(){
